@@ -223,6 +223,52 @@ describe('Methods', () => {
 		expect(player.getSubtitles()).toEqual([player.tracks[0], player.tracks[2]]);
 	});
 
+	it('renders the default and active captions icons and toggles the active state', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		const controls = document.createElement('div');
+		player.id = 'captions-player';
+		player.trackFiles = [];
+		player.node = document.createElement('video');
+		player.media = {
+			options: {iconSprite: '/build/mejs-controls.svg'},
+			dispatchEvent: vi.fn()
+		};
+		player.options = {
+			classPrefix: 'mejs__',
+			tracksText: 'Captions',
+			chaptersText: 'Chapters',
+			toggleCaptionsButtonWhenOnlyOne: false,
+			hideCaptionsButtonWhenEmpty: true
+		};
+		player.hideAllTracks = vi.fn();
+		player.clearTrackHtml = vi.fn();
+		player.addControlElement = vi.fn((element) => controls.appendChild(element));
+		player.getSubtitles = vi.fn(() => player.tracks);
+		player.getChapters = vi.fn(() => []);
+		player.checkAllCaptionsLoadedOrError = vi.fn();
+		player.checkAllChaptersLoadedOrError = vi.fn();
+		player.activateVideoTrack = vi.fn();
+		player.deactivateVideoTracks = vi.fn();
+
+		player.buildtracks(player, controls);
+
+		const icons = player.captionsButton.querySelectorAll('svg');
+		expect(icons).toHaveLength(2);
+		expect(icons[0].classList.contains('mejs__icon-captions')).toBe(true);
+		expect(icons[1].classList.contains('mejs__icon-captions-active')).toBe(true);
+		expect(icons[1].querySelector('use').getAttribute('xlink:href'))
+			.toBe('/build/mejs-controls.svg#icon-captions-active');
+
+		player.tracks = [{trackId: 'en', kind: 'subtitles', srclang: 'en'}];
+		player.captionsButton.querySelector('ul').insertAdjacentHTML('beforeend',
+			'<li><input type="radio" value="en"><label class="mejs__captions-selector-label">English</label></li>');
+
+		player.setTrack('en');
+		expect(player.captionsButton.classList.contains('mejs__captions-enabled')).toBe(true);
+		player.setTrack('none');
+		expect(player.captionsButton.classList.contains('mejs__captions-enabled')).toBe(false);
+	});
+
 	it('removes the player and restores the original node', () => {
 		const host = document.createElement('div');
 		const node = document.createElement('video');
