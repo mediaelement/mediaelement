@@ -42,3 +42,7 @@ npm run test:e2e:ui
 ```
 
 The Playwright configuration starts Vite automatically at `http://127.0.0.1:4173` and tests the real page at `/demo/index.html`. The demo's [mediaelement.js](demo/mediaelement.js) bootstrap loads the source player, HTML5 renderer, and control features. Playwright reports, traces, screenshots, and videos are written to `test-results/` and `playwright-report/` only on the relevant test outcome.
+
+## Pull request checks
+
+GitHub Actions runs JavaScript and CSS linting, Vitest, and Playwright Chromium tests for every pull request. The Playwright job downloads the required media fixtures automatically.

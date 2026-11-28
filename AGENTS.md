@@ -86,6 +86,13 @@ npm test -- --run
 npm run test:e2e
 ```
 
+After every change, also maintain the pull-request CI setup in [.github/workflows/pull-request.yml](.github/workflows/pull-request.yml):
+
+- If test setup changes, update the workflow to run any additional tests.
+- If tests require artifacts or media downloads, add the downloads or artifact setup steps to the Playwright job.
+- If lint or unit setup changes, update the appropriate lint or Vitest job.
+- Update TESTING.md when setup or CI commands change.
+
 - Vitest is the unit test suite. It must pass completely.
 - Playwright is the browser test suite. It must pass completely against `/demo/index.html`.
 - If functionality covered by the demo or player behavior changes, add focused Vitest cases and update `test/e2e/player.spec.js` as needed.
