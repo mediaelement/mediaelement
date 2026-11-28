@@ -34,18 +34,19 @@
   "scripts": {
     "build": "vite build",
     "build:debug": "vite build --mode development",
+    "build:features": "vite build --features",
+    "clean": "rimraf build",
     "dev": "vite",
-    "preview": "vite preview",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
     "lint": "eslint src/js/**/*.js test/**/*.js",
+    "lint:all": "npm run lint && npm run stylelint",
     "lint:fix": "eslint src/js/**/*.js test/**/*.js --fix",
+    "preview": "vite preview",
     "stylelint": "stylelint src/css/*.css",
     "stylelint:fix": "stylelint src/css/*.css --fix",
-    "lint:all": "npm run lint && npm run stylelint",
     "test": "vitest",
+    "test:all": "npm run lint:all && npm test -- --run && npm run build && npm run test:e2e",
     "test:coverage": "vitest --coverage",
-    "build:features": "vite build --features",
-    "clean": "rimraf build"
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   }
 }

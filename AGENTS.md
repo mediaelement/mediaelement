@@ -79,12 +79,13 @@ To add an icon: add the `<symbol id="icon-[name]">` to the sprite, add `'icon-[n
 
 ## TESTING
 
-After every code, configuration, documentation, or test change, run both test suites before completing the task:
+After every code, configuration, documentation, or test change, run the complete validation command before completing the task:
 
 ```powershell
-npm test -- --run
-npm run test:e2e
+npm run test:all
 ```
+
+This runs JavaScript and CSS linting, the complete Vitest unit suite, the Vite production build, and the complete Playwright Chromium suite. Do not finish or report success after only one suite or a focused test.
 
 After every change, also maintain the pull-request CI setup in [.github/workflows/pull-request.yml](.github/workflows/pull-request.yml):
 

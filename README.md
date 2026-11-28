@@ -70,6 +70,7 @@ npm run build
 - `npm run stylelint` - Run Stylelint
 - `npm run lint:all` - Run all linters
 - `npm run test` - Run tests with Vitest
+- `npm run test:all` - Run linting, Vitest, the production build, and Playwright
 - `npm run test:e2e` - Run Playwright browser tests
 - `npm run test:e2e:ui` - Open the Playwright test UI
 

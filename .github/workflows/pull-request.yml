@@ -36,6 +36,18 @@ jobs:
       - run: npm ci
       - run: npm test -- --run
 
+  build:
+    name: Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
   playwright:
     name: Playwright
     runs-on: ubuntu-latest

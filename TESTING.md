@@ -2,10 +2,10 @@
 
 ## Unit tests
 
-Run the Vitest suite:
+Run the complete Vitest suite in one-shot mode:
 
 ```powershell
-npm test
+npm test -- --run
 ```
 
 ## Browser tests
@@ -29,7 +29,7 @@ See [media/README](media/README) for media setup details.
 
 ### Run
 
-Start and run the tests:
+Start and run the complete Playwright suite:
 
 ```powershell
 npm run test:e2e

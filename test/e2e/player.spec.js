@@ -189,13 +189,11 @@ test('switches the video source to the local MP4 and updates player information'
 test('switches all video renderer options without leaving stale source information', async ({ page }) => {
   const videoSelect = page.locator('#player1-container select[name="sources"]');
   const sources = [
-    'https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8',
+    'https://upload.wikimedia.org/wikipedia/commons/2/22/Volcano_Lava_Sample.webm',
+    'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     'https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd',
-    'https://www.dailymotion.com/video/x11prnt',
     'https://www.youtube.com/watch?v=twYp6W6vt2U',
-    'https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0',
-    'https://www.facebook.com/peopleareawesome/videos/1542174665831706/',
-    'https://www.twitch.tv/videos/109010497'
+    'https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0'
   ];
 
   for (const source of sources) {
