@@ -70,6 +70,10 @@ npm run build
 - `npm run stylelint` - Run Stylelint
 - `npm run lint:all` - Run all linters
 - `npm run test` - Run tests with Vitest
+- `npm run test:e2e` - Run Playwright browser tests
+- `npm run test:e2e:ui` - Open the Playwright test UI
+
+See [Testing](TESTING.md) for unit and browser test setup, including local media fixtures.
 
 Additional features can be found at https://github.com/mediaelement/mediaelement-plugins.
 

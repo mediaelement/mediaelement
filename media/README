@@ -1,3 +1,5 @@
-This directory contains the media files needed for MediaElement.js
+This directory contains local media fixtures for demos and tests.
 
-Please go to https://github.com/johndyer/mediaelement-files, download the repository and extract its content here.
+Download https://github.com/johndyer/mediaelement-files and extract its contents here. The files in this directory are ignored by Git so test fixtures and large media assets are not committed.
+
+The Playwright suite expects `big_buck_bunny.mp4` at `media/big_buck_bunny.mp4`. See [TESTING.md](../TESTING.md) for setup and test commands.

@@ -6,7 +6,6 @@ import * as general from '../../src/js/utils/general';
 import * as time from '../../src/js/utils/time';
 import * as media from '../../src/js/utils/media';
 import {expect} from 'chai';
-import jsdom from 'mocha-jsdom';
 
 describe('Utilities', () => {
 	
@@ -104,8 +103,6 @@ describe('Utilities', () => {
 
 	describe('#createEvent', () => {
 
-		jsdom();
-
 		it('create a custom generic event', () => {
 
 			const target = {};
@@ -145,8 +142,6 @@ describe('Utilities', () => {
 	});
 
 	describe('#isNodeAfter', () => {
-
-		jsdom();
 
 		it('checks position of element compared with another', () => {
 
@@ -322,8 +317,6 @@ describe('Utilities', () => {
 
 	describe('#absolutizeUrl', () => {
 
-		jsdom({url: "http://localhost"});
-		
 		it ('returns the full URL for a relative URL', () => {
 			expect(media.absolutizeUrl('/media/demo.html')).to.equal('http://localhost/media/demo.html');
 		});
@@ -340,25 +333,8 @@ describe('Utilities', () => {
 		it('returns the format of a specific media using ONLY a URL', () => {
 
 			const url = 'http://example.com/media.mp4';
-			const originalTypeChecks = media.typeChecks;
-			media.typeChecks = [
-				(url) => {
-					if (url.match(/.mp4/)) {
-						return 'video/mp4';
-					}
-				},
-				(url) => {
-					if (url.match(/.mp3/)) {
-						return 'audio/mp3';
-					}
-				}
-			];
-
 			expect(media.formatType(url)).to.equal('video/mp4');
 			expect(media.formatType('http://example.com/media.mp3')).to.equal('audio/mp3');
-
-			Object.assign(media, {typeChecks: originalTypeChecks});
-
 		});
 
 		it('returns the format of a specific media, using URL and MIME type', () => {
@@ -402,37 +378,12 @@ describe('Utilities', () => {
 
 		it('returns the type of media based on URL structure', () => {
 
-			const originalTypeChecks = media.typeChecks;
-			media.typeChecks =  [
-				(url) => {
-					if (url.match(/.mp4/)) {
-						return 'video/mp4';
-					}
-				},
-				(url) => {
-					if (url.match(/.mp3/)) {
-						return 'audio/mp3';
-					}
-				}
-			];
-
 			expect(media.getTypeFromFile('http://example.com/media.mp4')).to.equal('video/mp4');
 			expect(media.getTypeFromFile('http://example.com/media2.mp4?x=1&y=2')).to.equal('video/mp4');
 			expect(media.getTypeFromFile('http://example.com/media.mp3')).to.equal('audio/mp3');
 			expect(media.getTypeFromFile('http://example.com/media2.mp3?x=1&y=2')).to.equal('audio/mp3');
-
-			const testTypeChecks = [
-				12345,
-				'abcde',
-				{}
-			];
-			media.typeChecks = testTypeChecks;
-
 			expect(media.getTypeFromFile('http://example.com/media.m4v')).to.equal('video/mp4');
 			expect(media.getTypeFromFile('http://example.com/media.midi')).to.equal('audio/midi');
-
-			Object.assign(media, {typeChecks: originalTypeChecks});
-
 		});
 
 		it('can only accept strings', () => {

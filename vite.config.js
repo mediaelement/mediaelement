@@ -11,6 +11,17 @@ export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production';
   
   return {
+    publicDir: resolve(__dirname, 'src/css'),
+    test: {
+      globals: true,
+      environment: 'jsdom',
+      exclude: ['test/e2e/**', 'node_modules/**'],
+      environmentOptions: {
+        jsdom: {
+          url: 'http://localhost'
+        }
+      }
+    },
     // Build configuration
     build: {
       // Output directory
@@ -52,7 +63,7 @@ export default defineConfig(({ mode }) => {
     // Development server configuration
     server: {
       port: 3000,
-      open: false
+      open: '/demo/index.html'
     },
     
     // CSS processing
@@ -72,6 +83,20 @@ export default defineConfig(({ mode }) => {
     
     // Plugin configuration
     plugins: [
+      {
+        name: 'demo-root',
+        configureServer(server) {
+          server.middlewares.use((request, response, next) => {
+            if (request.url === '/' || request.url === '') {
+              response.statusCode = 302;
+              response.setHeader('Location', '/demo/index.html');
+              response.end();
+              return;
+            }
+            next();
+          });
+        }
+      },
       // Custom plugin to handle CSS files like Grunt did
       {
         name: 'css-processing',
