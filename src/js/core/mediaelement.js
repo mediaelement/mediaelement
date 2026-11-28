@@ -357,12 +357,11 @@ class MediaElement {
 					event
 				;
 				// Ensure that the original gets the first source found
-				if (!t.mediaElement.paused && !(t.mediaElement.src == null || t.mediaElement.src === '')) {
+					if (!t.mediaElement.paused && !(t.mediaElement.src == null || t.mediaElement.src === '')) {
 					t.mediaElement.pause();
 					event = createEvent('pause', t.mediaElement);
 					t.mediaElement.dispatchEvent(event);
 				}
-				t.mediaElement.originalNode.src = (mediaFiles[0].src || '');
 
 				// At least there must be a media in the `mediaFiles` since the media tag can come up an
 				// empty source for starters
@@ -372,6 +371,16 @@ class MediaElement {
 				}
 
 				// turn on the renderer (this checks for the existing renderer already)
+					if (renderInfo !== null) {
+						const selectedIndex = mediaFiles.findIndex((media) => media.src === renderInfo.src);
+						if (selectedIndex > 0) {
+							const selectedMedia = mediaFiles.splice(selectedIndex, 1)[0];
+							mediaFiles.unshift(selectedMedia);
+						}
+						t.mediaElement.originalNode.src = (renderInfo.src || '');
+					} else {
+						t.mediaElement.originalNode.src = (mediaFiles[0].src || '');
+					}
 				var shouldChangeRenderer = !(mediaFiles[0].src == null || mediaFiles[0].src === '');
 				return shouldChangeRenderer ? t.mediaElement.changeRenderer(renderInfo.rendererName, mediaFiles) : null;
 			},

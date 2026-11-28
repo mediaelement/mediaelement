@@ -9,7 +9,7 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/5.0.0/normalize.min.css">
-    <link rel="stylesheet" href="../build/mediaelementplayer.css">
+    <link rel="stylesheet" href="/mediaelementplayer.css">
 
     <style>
 
@@ -136,7 +136,7 @@
 
             <div class="media-wrapper">
                 <video id="player1" width="640" height="360" style="max-width:100%;" poster="http://www.mediaelementjs.com/images/big_buck_bunny.jpg" preload="none" controls playsinline webkit-playsinline>
-                    <source src="//github.com/mediaelement/mediaelement-files/blob/master/big_buck_bunny.mp4?raw=true" type="video/mp4">
+                    <source src="/media/big_buck_bunny.mp4" type="video/mp4">
                     <track srclang="de" kind="subtitles" src="german.vtt" label="German with lines">
                     <track srclang="en" kind="subtitles" src="english.vtt" default>
                     <track srclang="en" kind="chapters" src="english_chapters.vtt">
@@ -147,7 +147,7 @@
             <br>
             <div>
                 <label>Sources <select name="sources">
-                    <option value="//github.com/mediaelement/mediaelement-files/blob/master/big_buck_bunny.mp4?raw=true">MP4</option>
+                    <option value="/media/big_buck_bunny.mp4">MP4</option>
                     <option value="//upload.wikimedia.org/wikipedia/commons/2/22/Volcano_Lava_Sample.webm">WebM</option>
                     <option value="https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8">HLS</option>
                     <option value="https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd">M(PEG)-DASH</option>
@@ -249,13 +249,13 @@
 
             <div class="media-wrapper">
                 <audio id="player2" preload="none" controls style="max-width:100%;">
-                    <source src="http://www.largesound.com/ashborytour/sound/AshboryBYU.mp3" type="audio/mp3">
+                    <source src="/media/AirReview-Landmarks-02-ChasingCorporate.mp3" type="audio/mp3">
                 </audio>
             </div>
             <br>
             <div>
                 <label>Sources <select name="sources">
-                    <option value="https://github.com/mediaelement/mediaelement-files/blob/master/AirReview-Landmarks-02-ChasingCorporate.mp3?raw=true">MP3</option>
+                    <option value="/media/AirReview-Landmarks-02-ChasingCorporate.mp3">MP3</option>
                     <option value="https://commons.wikimedia.org/wiki/File:Demo_chorus.ogg">OGG</option>
                     <option value="http://db3.indexcom.com/bucket/ram/00/05/64k/05.m3u8">HLS</option>
                     <option value="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/282715465&amp;auto_play=false&amp;hide_related=false&amp;show_comments=true&amp;show_user=true&amp;show_reposts=false&amp;visual=true">SoundCloud</option>
@@ -275,33 +275,33 @@
         </div>
     </div>
 
-    <script src="../build/mediaelement-and-player.js"></script>
-    <script src="../build/renderers/dailymotion.js"></script>
-    <script src="../build/renderers/facebook.js"></script>
-    <script src="../build/renderers/soundcloud.js"></script>
-    <script src="../build/renderers/twitch.js"></script>
-    <script src="../build/renderers/vimeo.js"></script>
-    <script src="../build/lang/cs.js"></script>
-    <script src="../build/lang/de.js"></script>
-    <script src="../build/lang/es.js"></script>
-    <script src="../build/lang/fa.js"></script>
-    <script src="../build/lang/fr.js"></script>
-    <script src="../build/lang/hr.js"></script>
-    <script src="../build/lang/hu.js"></script>
-    <script src="../build/lang/it.js"></script>
-    <script src="../build/lang/ja.js"></script>
-    <script src="../build/lang/ko.js"></script>
-    <script src="../build/lang/ms.js"></script>
-    <script src="../build/lang/nl.js"></script>
-    <script src="../build/lang/pl.js"></script>
-    <script src="../build/lang/pt.js"></script>
-    <script src="../build/lang/ro.js"></script>
-    <script src="../build/lang/ru.js"></script>
-    <script src="../build/lang/sk.js"></script>
-    <script src="../build/lang/sv.js"></script>
-    <script src="../build/lang/uk.js"></script>
-    <script src="../build/lang/zh-cn.js"></script>
-    <script src="../build/lang/zh.js"></script>
-    <script src="demo.js"></script>
+    <script type="module" src="./mediaelement.js"></script>
+    <script type="module" src="../build/renderers/dailymotion.js"></script>
+    <script type="module" src="../build/renderers/facebook.js"></script>
+    <script type="module" src="../build/renderers/soundcloud.js"></script>
+    <script type="module" src="../build/renderers/twitch.js"></script>
+    <script type="module" src="../build/renderers/vimeo.js"></script>
+    <script type="module" src="../build/lang/cs.js"></script>
+    <script type="module" src="../build/lang/de.js"></script>
+    <script type="module" src="../build/lang/es.js"></script>
+    <script type="module" src="../build/lang/fa.js"></script>
+    <script type="module" src="../build/lang/fr.js"></script>
+    <script type="module" src="../build/lang/hr.js"></script>
+    <script type="module" src="../build/lang/hu.js"></script>
+    <script type="module" src="../build/lang/it.js"></script>
+    <script type="module" src="../build/lang/ja.js"></script>
+    <script type="module" src="../build/lang/ko.js"></script>
+    <script type="module" src="../build/lang/ms.js"></script>
+    <script type="module" src="../build/lang/nl.js"></script>
+    <script type="module" src="../build/lang/pl.js"></script>
+    <script type="module" src="../build/lang/pt.js"></script>
+    <script type="module" src="../build/lang/ro.js"></script>
+    <script type="module" src="../build/lang/ru.js"></script>
+    <script type="module" src="../build/lang/sk.js"></script>
+    <script type="module" src="../build/lang/sv.js"></script>
+    <script type="module" src="../build/lang/uk.js"></script>
+    <script type="module" src="../build/lang/zh-cn.js"></script>
+    <script type="module" src="../build/lang/zh.js"></script>
+    <script type="module" src="demo.js"></script>
 </body>
 </html>

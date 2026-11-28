@@ -1,0 +1,249 @@
+'use strict';
+
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import mejs from '../../../src/js/core/mejs';
+import MediaElementPlayer from '../../../src/js/player';
+import '../../../src/js/features/fullscreen';
+import '../../../src/js/features/tracks';
+import '../../../src/js/features/volume';
+import MediaElement from '../../../src/js/core/mediaelement';
+import {stubNativeMedia} from './helpers';
+
+describe('Methods', () => {
+	beforeEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('defines every documented wrapper method', () => {
+		for (const method of ['load', 'play', 'pause', 'canPlayType']) {
+			expect(mejs.html5media.methods).toContain(method);
+		}
+	});
+
+	it('delegates playback, volume, seek, source, and MIME methods', () => {
+		stubNativeMedia();
+		const node = document.createElement('video');
+		node.src = 'http://localhost/media.mp4';
+		node.canPlayType = vi.fn(() => 'probably');
+		document.body.appendChild(node);
+		const media = new MediaElement(node, {renderers: ['html5']}, [
+			{src: 'http://localhost/media.mp4', type: 'video/mp4'}
+		]);
+
+		expect(media.canPlayType('video/mp4')).toBe('probably');
+		expect(media.getSrc()).toBe('http://localhost/media.mp4');
+		expect(media.load()).toBeUndefined();
+		expect(media.play()).toBeInstanceOf(Promise);
+		expect(media.pause()).toBeUndefined();
+		expect(media.setMuted(true)).toBeUndefined();
+		expect(media.muted).toBe(true);
+		expect(media.setCurrentTime(44)).toBeUndefined();
+		expect(media.currentTime).toBe(44);
+		expect(media.getCurrentTime()).toBe(44);
+		expect(media.setVolume(0.6)).toBeUndefined();
+		expect(media.volume).toBe(0.6);
+		expect(media.getVolume()).toBe(0.6);
+	});
+
+	it('sets src from a URL, source object, or source array', () => {
+		stubNativeMedia();
+		const node = document.createElement('video');
+		document.body.appendChild(node);
+		const media = new MediaElement(node, {renderers: ['html5']}, [
+			{src: 'http://localhost/media.mp4', type: 'video/mp4'}
+		]);
+
+		media.setSrc('http://localhost/media.mp4');
+		expect(media.getSrc()).toBe('http://localhost/media.mp4');
+		media.setSrc({src: '/second.mp4', type: 'video/mp4'});
+		expect(media.getSrc()).toBe('http://localhost/second.mp4');
+		media.setSrc([
+			{src: '/unsupported.api', type: 'video/unsupported'},
+			{src: '/third.mp4', type: 'video/mp4'}
+		]);
+		expect(media.getSrc()).toBe('http://localhost/third.mp4');
+		expect(node.src).toBe('http://localhost/third.mp4');
+	});
+
+	it('destroys the standalone wrapper and restores a clone', () => {
+		stubNativeMedia();
+		const host = document.createElement('div');
+		const node = document.createElement('video');
+		node.id = 'api-video';
+		node.src = 'http://localhost/media.mp4';
+		host.appendChild(node);
+		document.body.appendChild(host);
+		const media = new MediaElement(node, {renderers: ['html5']}, [
+			{src: 'http://localhost/media.mp4', type: 'video/mp4'}
+		]);
+
+		media.destroy();
+		const restored = host.querySelector('video');
+		expect(restored).toBeTruthy();
+		expect(restored).not.toBe(node);
+		expect(restored.src).toBe('http://localhost/media.mp4');
+		expect(host.querySelector('div')).toBeNull();
+	});
+
+	it('delegates documented player proxy methods', () => {
+		const proxy = {
+			play: vi.fn(() => Promise.resolve()),
+			pause: vi.fn(),
+			load: vi.fn(),
+			currentTime: 10,
+			setCurrentTime: vi.fn(),
+			getCurrentTime: vi.fn(() => 10),
+			duration: 60,
+			getDuration: vi.fn(() => 60),
+			setVolume: vi.fn(),
+			getVolume: vi.fn(() => 0.8),
+			setMuted: vi.fn(),
+			setSrc: vi.fn(),
+			getSrc: vi.fn(() => 'http://localhost/a.mp4'),
+			canPlayType: vi.fn(() => 'probably')
+		};
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.proxy = proxy;
+
+		expect(player.play()).toBeInstanceOf(Promise);
+		expect(player.pause()).toBeUndefined();
+		expect(player.load()).toBeUndefined();
+		player.setCurrentTime(25);
+		expect(player.getCurrentTime()).toBe(10);
+		expect(player.getDuration()).toBe(60);
+		player.setVolume(0.3);
+		expect(player.getVolume()).toBe(0.8);
+		player.setMuted(true);
+		expect(proxy.setMuted).toHaveBeenCalledWith(true);
+		player.setSrc('http://localhost/b.mp4');
+		expect(proxy.setSrc).toHaveBeenCalledWith('http://localhost/b.mp4');
+		expect(player.getSrc()).toBe('http://localhost/a.mp4');
+		expect(player.canPlayType('video/mp4')).toBe('probably');
+	});
+
+	it('shows, hides, enables, disables, and changes player controls', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {classPrefix: 'mejs__', stretching: 'none', setDimensions: false, alwaysShowControls: false};
+		player.controlsAreVisible = false;
+		player.controlsEnabled = true;
+		player.isVideo = true;
+		player.container = document.createElement('div');
+		player.controls = document.createElement('div');
+		player.controls.className = 'mejs__controls';
+		player.container.appendChild(player.controls);
+		player.container.className = 'mejs__container';
+		player.getElement = (element) => element;
+		player.setControlsSize = vi.fn();
+		document.body.appendChild(player.container);
+
+		player.showControls(false);
+		expect(player.controlsAreVisible).toBe(true);
+		player.hideControls(false, true);
+		expect(player.controlsAreVisible).toBe(false);
+		player.enableControls();
+		expect(player.controlsEnabled).toBe(true);
+		player.disableControls();
+		expect(player.controlsEnabled).toBe(false);
+	});
+
+	it('sets posters, changes skins, and resets player dimensions', () => {
+		vi.useFakeTimers();
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {classPrefix: 'mejs__', setDimensions: true, stretching: 'none'};
+		player.width = 480;
+		player.height = 270;
+		player.isVideo = true;
+		player.isFullScreen = false;
+		player.container = document.createElement('div');
+		player.controls = document.createElement('div');
+		player.layers = document.createElement('div');
+		player.container.appendChild(player.controls);
+		player.container.appendChild(player.layers);
+		player.getElement = (element) => element;
+		player.setDimensions = vi.fn();
+		player.setControlsSize = vi.fn();
+
+		player.setPoster('http://localhost/poster.jpg');
+		const poster = player.container.querySelector('.mejs__poster');
+		expect(poster.querySelector('img').getAttribute('src')).toBe('http://localhost/poster.jpg');
+		player.setPoster('');
+		expect(poster.style.backgroundImage).toBe('none');
+
+		player.changeSkin('custom-skin');
+		expect(player.container.className).toBe('mejs__container custom-skin');
+		player.setPlayerSize(640, 360);
+		player.resetSize();
+		vi.advanceTimersByTime(50);
+		expect(player.setDimensions).toHaveBeenCalledWith(640, 360);
+		expect(player.setControlsSize).toHaveBeenCalled();
+		vi.useRealTimers();
+	});
+
+	it('enters and exits fullscreen', () => {
+		const container = document.createElement('div');
+		const layers = document.createElement('div');
+		layers.appendChild(document.createElement('div'));
+		container.appendChild(layers);
+		document.body.appendChild(container);
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {classPrefix: 'mejs__', setDimensions: false, useFakeFullscreen: false};
+		player.isVideo = true;
+		player.isFullScreen = false;
+		player.fullscreenMode = 'fake';
+		player.normalWidth = 640;
+		player.normalHeight = 360;
+		player.width = 640;
+		player.height = 360;
+		player.container = container;
+		player.layers = layers;
+		player.controls = document.createElement('div');
+		player.fullscreenBtn = null;
+		player.media = {rendererName: 'html5', setSize: vi.fn()};
+		player.node = document.createElement('video');
+		player.getElement = (element) => element;
+		player.setControlsSize = vi.fn();
+		player.setPlayerSize = vi.fn();
+
+		player.enterFullScreen();
+		expect(player.isFullScreen).toBe(true);
+		player.exitFullScreen();
+		expect(player.isFullScreen).toBe(false);
+	});
+
+	it('selects tracks, chapters, and subtitles', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.tracks = [
+			{trackId: 'en', kind: 'subtitles', label: 'English', srclang: 'en'},
+			{trackId: 'chapters', kind: 'chapters', label: 'Chapter 1'},
+			{trackId: 'cc', kind: 'captions', label: 'CC'}
+		];
+		expect(player.getTrackById('en')).toEqual(player.tracks[0]);
+		expect(player.getTrackById('missing')).toBeUndefined();
+		expect(player.getChapters()).toEqual([player.tracks[1]]);
+		expect(player.getSubtitles()).toEqual([player.tracks[0], player.tracks[2]]);
+	});
+
+	it('removes the player and restores the original node', () => {
+		const host = document.createElement('div');
+		const node = document.createElement('video');
+		node.id = 'api-video';
+		host.appendChild(node);
+		document.body.appendChild(host);
+		const container = document.createElement('div');
+		host.appendChild(container);
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {features: [], classPrefix: 'mejs__', setDimensions: false, stretching: 'none'};
+		player.isDynamic = true;
+		player.node = node;
+		player.media = {rendererName: 'html5', originalNode: node, renderer: null, canPlayType: vi.fn(() => ''), player};
+		player.container = container;
+		player.getElement = (element) => element;
+		player.setPlayerSize = vi.fn();
+		player.globalUnbind = vi.fn();
+
+		player.remove();
+		expect(host.querySelector('video')).toBe(node);
+		expect(host.querySelector('.mejs__container')).toBeNull();
+		expect(player.media.player).toBeUndefined();
+	});
+});

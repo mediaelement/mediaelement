@@ -18,3 +18,5 @@ media/*
 coverage
 npm-debug.log
 tmp
+test-results/
+playwright-report/
