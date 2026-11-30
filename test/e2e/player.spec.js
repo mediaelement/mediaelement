@@ -76,6 +76,10 @@ test('plays and pauses the video and audio players', async ({ page }) => {
 
 test('changes mute and volume state', async ({ page }) => {
   const muteButton = page.locator('#player1-container .mejs__mute button');
+  const describedBy = await muteButton.getAttribute('aria-describedby');
+  expect(describedBy).toBeTruthy();
+  await expect(page.locator(`#${describedBy}`)).toHaveCount(1);
+
   await muteButton.click();
   await expect.poll(() => page.evaluate(() => window.e2eVideo.muted)).toBe(true);
   await expect(page.locator('#player1-container .mejs__unmute button')).toBeVisible();
@@ -85,6 +89,14 @@ test('changes mute and volume state', async ({ page }) => {
 
   await page.evaluate(() => window.e2eVideo.setVolume(0.35));
   await expect.poll(() => page.evaluate(() => window.e2eVideo.volume)).toBe(0.35);
+  await expect(page.locator('#player1-container .mejs__volume-status')).toHaveText('Volume 35%');
+
+  const audioMuteButton = page.locator('#player2-container .mejs__mute button');
+  const audioDescribedBy = await audioMuteButton.getAttribute('aria-describedby');
+  expect(audioDescribedBy).toBeTruthy();
+  expect(audioDescribedBy).not.toBe(describedBy);
+  await expect(page.locator(`#${audioDescribedBy}`)).toHaveCount(1);
+  await expect(page.locator('#player2-container .mejs__volume-status')).toHaveAttribute('role', 'status');
 });
 
 test('seeks, changes current time, and exposes duration', async ({ page }) => {

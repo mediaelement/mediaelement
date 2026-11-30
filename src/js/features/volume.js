@@ -77,7 +77,8 @@ Object.assign(MediaElementPlayer.prototype, {
 
 		mute.className = `${t.options.classPrefix}button ${t.options.classPrefix}volume-button ${t.options.classPrefix}mute`;
 		mute.innerHTML = mode === 'horizontal' ?
-			generateControlButton(t.id, muteText, muteText, `${t.media.options.iconSprite}`, ['icon-mute', 'icon-unmute'], `${t.options.classPrefix}`, '', `${t.id}_volume-slider`) :
+			generateControlButton(t.id, muteText, muteText, `${t.media.options.iconSprite}`, ['icon-mute', 'icon-unmute'], `${t.options.classPrefix}`, '', `${t.id}_volume-slider`) +
+			`<span class="${t.options.classPrefix}offscreen ${t.options.classPrefix}volume-status" role="status"></span>` :
 			generateControlButton(t.id, muteText, muteText, `${t.media.options.iconSprite}`, ['icon-mute', 'icon-unmute'], `${t.options.classPrefix}`, '', `${t.id}_volume-slider`) +
 			`<a class="${t.options.classPrefix}volume-slider" ` +
 				`aria-label="${i18n.t('mejs.volume-slider')}" aria-valuemin="0" aria-valuemax="100" role="slider" ` +
@@ -88,9 +89,7 @@ Object.assign(MediaElementPlayer.prototype, {
 					`<div class="${t.options.classPrefix}volume-handle"></div>` +
 				`</div>` +
 			`</a>` +
-			`<span class="${t.options.classPrefix}offscreen ${t.options.classPrefix}volume-status"
-            role="status">` +
-			`</span>`;
+			`<span class="${t.options.classPrefix}offscreen ${t.options.classPrefix}volume-status" role="status"></span>`;
 
 		t.addControlElement(mute, 'volume');
 
@@ -165,7 +164,7 @@ Object.assign(MediaElementPlayer.prototype, {
 			anchor.setAttribute('aria-valuemax', 100);
 			anchor.setAttribute('aria-valuenow', 100);
 			anchor.setAttribute('role', 'slider');
-			anchor.innerHTML += `<span class="${t.options.classPrefix}offscreen" id="${t.options.classPrefix}horizontal-volume-slider">${volumeControlText}</span>` +
+			anchor.innerHTML += `<span class="${t.options.classPrefix}offscreen" id="${t.id}_volume-slider">${volumeControlText}</span>` +
 				`<div class="${t.options.classPrefix}horizontal-volume-total">` +
 				`<div class="${t.options.classPrefix}horizontal-volume-current"></div>` +
 				`<div class="${t.options.classPrefix}horizontal-volume-handle"></div>` +
@@ -188,7 +187,7 @@ Object.assign(MediaElementPlayer.prototype, {
 
 				const statusRegion = mute.querySelector(`.${t.options.classPrefix}volume-status`);
 				if (statusRegion) {
-					statusRegion.innerHTML = `${i18n.t('mejs.volume', volume)}`;
+					statusRegion.textContent = i18n.t('mejs.volume', volume);
 				}
 			}
 		;
