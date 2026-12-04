@@ -539,6 +539,8 @@ Object.assign(MediaElementPlayer.prototype, {
 
 		media.addEventListener('progress', t.broadcastCallback);
 		media.addEventListener('timeupdate', t.broadcastCallback);
+		// the duration may only become known after the controls are built (aria-valuemax, rails)
+		media.addEventListener('durationchange', t.broadcastCallback);
 		media.addEventListener('play', () => {
 			t.buffer.style.display = 'none';
 		});
@@ -579,6 +581,7 @@ Object.assign(MediaElementPlayer.prototype, {
 	cleanprogress (player, controls, layers, media) {
 		media.removeEventListener('progress', player.broadcastCallback);
 		media.removeEventListener('timeupdate', player.broadcastCallback);
+		media.removeEventListener('durationchange', player.broadcastCallback);
 		if (player.rail) {
 			player.rail.remove();
 		}
