@@ -12,6 +12,7 @@ import {stubNativeMedia} from './helpers';
 describe('Methods', () => {
 	beforeEach(() => {
 		document.body.innerHTML = '';
+		document.body.removeAttribute('style');
 	});
 
 	it('defines every documented wrapper method', () => {
@@ -177,6 +178,47 @@ describe('Methods', () => {
 		expect(player.setDimensions).toHaveBeenCalledWith(640, 360);
 		expect(player.setControlsSize).toHaveBeenCalled();
 		vi.useRealTimers();
+	});
+
+	it('uses the aspect-ratio height when a 100% responsive player has no parent height', () => {
+		document.body.style.width = '640px';
+		document.body.style.height = '0';
+
+		const container = document.createElement('div');
+		const inner = document.createElement('div');
+		const layers = document.createElement('div');
+		const node = document.createElement('video');
+		inner.className = 'mejs__inner';
+		container.className = 'mejs__container';
+		container.appendChild(inner);
+		container.appendChild(layers);
+		document.body.appendChild(container);
+
+		Object.defineProperty(node, 'videoWidth', {configurable: true, value: 640});
+		Object.defineProperty(node, 'videoHeight', {configurable: true, value: 360});
+
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {
+			classPrefix: 'mejs__',
+			enableAutosize: true,
+			defaultVideoWidth: 480,
+			defaultVideoHeight: 270
+		};
+		player.width = '100%';
+		player.height = '100%';
+		player.initialAspectRatio = 640 / 360;
+		player.isVideo = true;
+		player.container = container;
+		player.layers = layers;
+		player.node = node;
+		player.media = {setSize: vi.fn()};
+		player.getElement = (element) => element;
+
+		player.setResponsiveMode();
+
+		expect(container.style.width).toBe('640px');
+		expect(container.style.height).toBe('360px');
+		expect(player.media.setSize).toHaveBeenCalledWith(640, 360);
 	});
 
 	it('enters and exits fullscreen', () => {
