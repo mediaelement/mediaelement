@@ -16,10 +16,11 @@
 
 **Remove IE11 Support and Legacy Polyfills**
 
+- [ ] Have all icons for the spritemap as single svg files in the project and then build the spritemap on build process.
 - [ ] Remove `promise-polyfill` dependency from `package.json`
 - [ ] Remove Promise polyfill logic from `src/js/utils/polyfill.js`
 - [ ] Update browser targets in `vite.config.js` to remove IE11 references
-- [ ] Update documentation to reflect modern browser support (Chrome 61+, Firefox 60+, Safari 11+, Edge 16+)
+- [x] Update documentation to reflect modern browser support (Chrome 61+, Firefox 60+, Safari 11+, Edge 16+)
 - [ ] Remove IE11-specific CSS hacks and workarounds
 - [ ] Update README.md browser support section
 - [ ] Consider using `@vitejs/plugin-legacy` for automatic polyfill management if needed
