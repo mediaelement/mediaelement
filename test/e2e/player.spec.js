@@ -57,6 +57,33 @@ test('initializes video, DASH, and audio players with controls', async ({ page }
   await expect(page.locator('#player2-container .mejs__volume-button')).toBeVisible();
 });
 
+test('vertically aligns control-bar icons, time text, and slider', async ({ page }) => {
+  const spread = await page.evaluate(() => {
+    const root = document.querySelector('#player1-container');
+    const elements = [
+      root.querySelector('.mejs__time-rail'),
+      root.querySelector('.mejs__time-total'),
+      root.querySelector('.mejs__currenttime'),
+      root.querySelector('.mejs__duration'),
+      root.querySelector('.mejs__chapters-button use'),
+      root.querySelector('.mejs__captions-button use'),
+      root.querySelector('.mejs__volume-button use'),
+      root.querySelector('.mejs__fullscreen-button use'),
+      ...root.querySelectorAll('.mejs__button svg')
+    ].filter((element) => element && element.getClientRects().length);
+
+    const visibleElements = elements.filter((element) => getComputedStyle(element).display !== 'none');
+    const centers = visibleElements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.top + (rect.height / 2);
+    });
+
+    return Math.max(...centers) - Math.min(...centers);
+  });
+
+  expect(spread).toBeLessThanOrEqual(1);
+});
+
 test('plays and pauses the video and audio players', async ({ page }) => {
   const videoButton = page.locator('#player1-container .mejs__playpause-button button');
   await videoButton.click();
