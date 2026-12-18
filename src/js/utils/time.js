@@ -1,6 +1,7 @@
 'use strict';
 
 import mejs from '../core/mejs';
+import i18n from '../core/i18n';
 
 /**
  * Indicate if FPS is dropFrame (typically non-integer frame rates: 29.976)
@@ -106,6 +107,45 @@ export function secondsToTimeCode(time, forceHours = false, showFrameCount = fal
 	}
 
 	return result;
+}
+
+/**
+ * Format a numeric time using localized, screen-reader-friendly unit labels.
+ *
+ * @param {Number} time
+ * @param {Boolean} showFrameCount
+ * @param {Number} fps - Frames per second
+ * @return {String}
+ */
+export function secondsToHumanReadableTime(time, showFrameCount = false, fps = 25) {
+	time = typeof time === 'number' && isFinite(time) && time >= 0 ? time : 0;
+	fps = typeof fps === 'number' && isFinite(fps) && fps > 0 ? fps : 25;
+
+	const
+		hours = Math.floor(time / 3600),
+		minutes = Math.floor(time / 60) % 60,
+		seconds = Math.floor(time % 60),
+		result = []
+	;
+
+	if (hours > 0) {
+		result.push(i18n.t('mejs.hours', hours));
+	}
+	if (hours > 0 || minutes > 0) {
+		result.push(i18n.t('mejs.minutes', minutes));
+	}
+	result.push(i18n.t('mejs.seconds', seconds));
+
+	if (showFrameCount) {
+		let frames = Math.round((time - Math.floor(time)) * fps);
+		const timeBase = Math.round(fps);
+		if (frames >= timeBase) {
+			frames = 0;
+		}
+		result.push(i18n.t('mejs.frames', frames));
+	}
+
+	return result.join(', ');
 }
 
 /**
@@ -277,6 +317,7 @@ export function convertSMPTEtoSeconds (SMPTE) {
 
 mejs.Utils = mejs.Utils || {};
 mejs.Utils.secondsToTimeCode = secondsToTimeCode;
+mejs.Utils.secondsToHumanReadableTime = secondsToHumanReadableTime;
 mejs.Utils.timeCodeToSeconds = timeCodeToSeconds;
 mejs.Utils.calculateTimeFormat = calculateTimeFormat;
 mejs.Utils.convertSMPTEtoSeconds = convertSMPTEtoSeconds;

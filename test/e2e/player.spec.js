@@ -108,6 +108,7 @@ test('seeks, changes current time, and exposes duration', async ({ page }) => {
 
   await page.evaluate(() => window.e2eVideo.setCurrentTime(5));
   await expect.poll(() => page.evaluate(() => window.e2eVideo.currentTime)).toBeGreaterThanOrEqual(5);
+  await expect(page.locator('#player1-container .mejs__time-slider')).toHaveAttribute('aria-valuetext', '5 seconds');
 
   const duration = await page.evaluate(() => window.e2eVideo.duration);
   expect(duration).toBeGreaterThan(5);

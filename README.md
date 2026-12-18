@@ -33,7 +33,7 @@ _MediaElementPlayer: HTML5 `<video>` and `<audio>` player_
 
 A complete HTML/CSS audio/video player built on top `MediaElement.js`.
 
-In general, `MediaElement.js` supports **IE11+, MS Edge, Chrome, Firefox, Safari, iOS 8+** and **Android 4.0+**.
+In general, `MediaElement.js` targets **Chrome 61+, Firefox 60+, Safari 11+, and Edge 16+**, as configured by the Vite build.
 
 **It is strongly recommended to read the entire documentation and check the `demo` folder to get the most out of this package**. Visit [here](docs) to start.
 

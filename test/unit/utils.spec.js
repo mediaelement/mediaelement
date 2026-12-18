@@ -223,6 +223,25 @@ describe('Utilities', () => {
 		});
 	});
 
+	describe('#secondsToHumanReadableTime', () => {
+
+		it('formats time using screen-reader-friendly unit labels', () => {
+			expect(time.secondsToHumanReadableTime(36)).to.equal('36 seconds');
+			expect(time.secondsToHumanReadableTime(70)).to.equal('1 minute, 10 seconds');
+			expect(time.secondsToHumanReadableTime(3661)).to.equal('1 hour, 1 minute, 1 second');
+		});
+
+		it('can include frames', () => {
+			expect(time.secondsToHumanReadableTime(36.45, true, 32)).to.equal('36 seconds, 14 frames');
+		});
+
+		it('uses safe defaults for invalid input', () => {
+			expect(time.secondsToHumanReadableTime(Infinity)).to.equal('0 seconds');
+			expect(time.secondsToHumanReadableTime(-1)).to.equal('0 seconds');
+			expect(time.secondsToHumanReadableTime(36.45, true, Infinity)).to.equal('36 seconds, 11 frames');
+		});
+	});
+
 	describe('#timeCodeToSeconds', () => {
 
 		it('returns a numeric value from a string with format `00:00:00` ', () => {
