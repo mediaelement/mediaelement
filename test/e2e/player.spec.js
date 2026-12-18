@@ -101,6 +101,17 @@ test('plays and pauses the video and audio players', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.e2eAudio.paused)).toBe(true);
 });
 
+test('plays and pauses with Space from the video player container', async ({ page }) => {
+  const container = page.locator('#player1-container .mejs__container');
+  await container.focus();
+
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(false);
+
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(true);
+});
+
 test('changes mute and volume state', async ({ page }) => {
   const muteButton = page.locator('#player1-container .mejs__mute button');
   const describedBy = await muteButton.getAttribute('aria-describedby');

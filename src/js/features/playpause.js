@@ -57,6 +57,18 @@ Object.assign(MediaElementPlayer.prototype, {
 			}
 		});
 
+		// Firefox does not trigger the play/pause key action by default, so register Spacebar explicitly.
+		t.options.keyActions.push({
+			keys: [32], // SPACEBAR
+			action: (player) => {
+				if (player.paused || player.ended) {
+					player.play();
+				} else {
+					player.pause();
+				}
+			}
+		});
+
 		const playBtn = play.querySelector('button');
 		t.addControlElement(play, 'playpause');
 
