@@ -14,11 +14,11 @@ Playwright tests cover every interactive area in the demo: video, DASH, audio, c
 
 ### Setup
 
-Install dependencies and Chromium:
+Install dependencies and Chromium/Firefox:
 
 ```powershell
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox
 ```
 
 Test media is stored in `media/` and ignored by Git. Download https://github.com/johndyer/mediaelement-files and extract its contents into that directory. The player tests require:

@@ -153,6 +153,25 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
   await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
 });
 
+test('exits native Firefox fullscreen without cancelFullscreen errors', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox', 'Native fullscreen behavior is Firefox-specific');
+
+  await openDemo(page);
+
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error));
+
+  const fullscreenButton = page.locator('#player1-container .mejs__fullscreen-button button');
+  await fullscreenButton.click();
+
+  await expect.poll(() => page.evaluate(() => document.mozFullScreen)).toBe(true);
+  await page.keyboard.press('Escape');
+
+  await expect.poll(() => page.evaluate(() => document.mozFullScreen)).toBe(false);
+  await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
+  expect(pageErrors).toEqual([]);
+});
+
 test('changes the demo language and reloads with the selection', async ({ page }) => {
   await page.locator('select[name="lang"]').selectOption('de');
   await page.waitForURL(/lang=de/);
