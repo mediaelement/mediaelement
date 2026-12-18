@@ -153,6 +153,48 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
   await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
 });
 
+test('keeps a fake-fullscreen video centered after rotating the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo/index.html?fakefullscreen=true');
+  await waitForPlayers(page);
+
+  await page.locator('#player1-container .mejs__fullscreen-button button').click();
+  await expect(page.locator('#player1-container .mejs__container')).toHaveClass(/mejs__container-fullscreen/);
+
+  const getVideoLayout = () => page.evaluate(() => {
+    const video = document.querySelector('#player1-container video');
+    const rect = video.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      centerX: rect.left + rect.width / 2,
+      centerY: rect.top + rect.height / 2,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight
+    };
+  });
+
+  await expect.poll(async () => {
+    const layout = await getVideoLayout();
+    return Math.abs(layout.width - layout.viewportWidth) < 2 &&
+      Math.abs(layout.height - layout.viewportHeight) < 2;
+  }).toBe(true);
+
+  await page.locator('#player1-container .mejs__fullscreen-button button').click();
+  await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('#player1-container .mejs__fullscreen-button button').click();
+  await expect(page.locator('#player1-container .mejs__container')).toHaveClass(/mejs__container-fullscreen/);
+
+  await expect.poll(async () => {
+    const layout = await getVideoLayout();
+    return Math.abs(layout.width - layout.viewportWidth) < 2 &&
+      Math.abs(layout.height - layout.viewportHeight) < 2 &&
+      Math.abs(layout.centerX - layout.viewportWidth / 2) < 2 &&
+      Math.abs(layout.centerY - layout.viewportHeight / 2) < 2;
+  }).toBe(true);
+});
+
 test('exits native Firefox fullscreen without cancelFullscreen errors', async ({ page, browserName }) => {
   test.skip(browserName !== 'firefox', 'Native fullscreen behavior is Firefox-specific');
 
