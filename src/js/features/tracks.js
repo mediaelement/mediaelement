@@ -387,6 +387,7 @@ Object.assign(MediaElementPlayer.prototype, {
    */
   handleChaptersError(target) {
     const playerTrack = this.getTrackById(target.getAttribute('id'));
+
     playerTrack.isError = true;
     this.checkAllChaptersLoadedOrError();
   },
@@ -411,6 +412,9 @@ Object.assign(MediaElementPlayer.prototype, {
           readyChapters = chapters.filter(({isLoaded}) => isLoaded);
     if (chapters.length === chapters.filter(({isLoaded, isError}) => isLoaded || isError).length) {
       // no chapters OR all chapters loaded or quit loading with error
+      if (!this.chaptersButton) {
+        return;
+      }
       if (readyChapters.length === 0) {
         // no chapters -> remove chapters button
         this.chaptersButton.remove();
@@ -535,6 +539,10 @@ Object.assign(MediaElementPlayer.prototype, {
    * Check if we need to start playing any subtitle track.
    */
   checkForAutoPlay() {
+    if (!this.captionsButton) {
+      return;
+    }
+
     // select track to automatically play; prefer autoplayCaptionLanguage to default
     const
       readySubtitles = this.getSubtitles().filter(({isError}) => !isError),
@@ -563,7 +571,7 @@ Object.assign(MediaElementPlayer.prototype, {
     const
       t = this,
       lang = track.srclang,
-      target = t.captionsButton.querySelector(`#${track.trackId}-btn`)
+      target = t.captionsButton && t.captionsButton.querySelector(`#${track.trackId}-btn`)
     ;
     if (!target) {
       return;
@@ -586,6 +594,10 @@ Object.assign(MediaElementPlayer.prototype, {
    * @param {object} track
    */
   removeTrackButton (track) {
+    if (!this.captionsButton) {
+      return;
+    }
+
     const element = this.captionsButton.querySelector(`#${track.trackId}-btn`);
     if (element) {
       const button = element.closest('li');

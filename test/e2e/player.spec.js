@@ -142,15 +142,37 @@ test('loads captions and chapters', async ({ page }) => {
 });
 
 test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
+  const pageErrors = [];
+  const trackErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /error building tracks|Cannot read properties of undefined \(reading 'querySelector'\)/.test(message.text())) {
+      trackErrors.push(message.text());
+    }
+  });
+
   await page.goto('/demo/index.html?fakefullscreen=true');
   await waitForPlayers(page);
 
   const fullscreenButton = page.locator('#player1-container .mejs__fullscreen-button button');
-  await fullscreenButton.click();
-  await expect(page.locator('#player1-container .mejs__container')).toHaveClass(/mejs__container-fullscreen/);
+  for (let i = 0; i < 3; i++) {
+    await fullscreenButton.click();
+    await expect(page.locator('#player1-container .mejs__container')).toHaveClass(/mejs__container-fullscreen/);
+    await expect(page.locator('#player1-container .mejs__captions-button')).toBeVisible();
 
-  await fullscreenButton.click();
-  await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
+    await fullscreenButton.click();
+    await expect(page.locator('#player1-container .mejs__container')).not.toHaveClass(/mejs__container-fullscreen/);
+    await expect(page.locator('#player1-container .mejs__captions-button')).toBeVisible();
+  }
+
+  expect(await page.evaluate(() => {
+    const container = document.querySelector('#player1-container .mejs__container');
+    const player = window.mejs.players[container.id];
+    return Boolean(player && typeof player.enterFullScreen === 'function' &&
+      typeof player.exitFullScreen === 'function');
+  })).toBe(true);
+  expect(pageErrors).toEqual([]);
+  expect(trackErrors).toEqual([]);
 });
 
 test('keeps a fake-fullscreen video centered after rotating the viewport', async ({ page }) => {

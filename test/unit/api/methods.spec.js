@@ -265,6 +265,43 @@ describe('Methods', () => {
 		expect(player.getSubtitles()).toEqual([player.tracks[0], player.tracks[2]]);
 	});
 
+	it('defers track UI updates until the captions button is built', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		const track = document.createElement('track');
+		track.setAttribute('id', 'en');
+		track.setAttribute('srclang', 'en');
+		track.setAttribute('kind', 'subtitles');
+
+		player.node = {textTracks: []};
+		player.options = {classPrefix: 'mejs__', defaultTrackLine: null};
+		player.tracks = [{trackId: 'en', kind: 'subtitles', srclang: 'en', isLoaded: false}];
+		player.captionsButton = null;
+		player.checkAllCaptionsLoadedOrError = vi.fn();
+
+		expect(() => player.handleCaptionsLoaded(track)).not.toThrow();
+		expect(player.tracks[0].isLoaded).toBe(true);
+		expect(player.checkAllCaptionsLoadedOrError).toHaveBeenCalledOnce();
+	});
+
+	it('ignores track UI actions before their controls are built', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.captionsButton = null;
+		player.chaptersButton = null;
+		player.options = {
+			classPrefix: 'mejs__',
+			autoplayCaptionLanguage: null,
+			chaptersLanguage: null,
+			toggleCaptionsButtonWhenOnlyOne: false
+		};
+		player.getSubtitles = vi.fn(() => [{trackId: 'en', srclang: 'en', isError: false, isLoaded: true}]);
+		player.getChapters = vi.fn(() => [{trackId: 'chapters', srclang: 'en', isError: false, isLoaded: true}]);
+
+		expect(() => player.enableTrackButton(player.getSubtitles()[0])).not.toThrow();
+		expect(() => player.checkForAutoPlay()).not.toThrow();
+		expect(() => player.removeTrackButton(player.getSubtitles()[0])).not.toThrow();
+		expect(() => player.checkAllChaptersLoadedOrError()).not.toThrow();
+	});
+
 	it('renders the default and active captions icons and toggles the active state', () => {
 		const player = Object.create(MediaElementPlayer.prototype);
 		const controls = document.createElement('div');
