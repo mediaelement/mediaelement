@@ -309,6 +309,16 @@ test('switches the video source to the local MP4 and updates player information'
   await expect(page.locator('#player1-rendername .renderer')).not.toBeEmpty();
 });
 
+test('hides the Vimeo native UI when selecting the Vimeo source', async ({ page }) => {
+  const videoSelect = page.locator('#player1-container select[name="sources"]');
+  await videoSelect.selectOption('https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0');
+
+  await expect(page.locator('#player1-container iframe[src*="player.vimeo.com"]')).toHaveAttribute(
+    'src',
+    /[?&]controls=false(?:[&#]|$)/
+  );
+});
+
 test('switches all video renderer options without leaving stale source information', async ({ page }) => {
   const videoSelect = page.locator('#player1-container select[name="sources"]');
   const sources = [
