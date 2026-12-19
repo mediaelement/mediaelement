@@ -185,7 +185,7 @@ test('changes mute and volume state', async ({ page }) => {
   await expect(page.locator('#player2-container .mejs__volume-status')).toHaveAttribute('role', 'status');
 });
 
-test('seeks, changes current time, and exposes duration', async ({ page }) => {
+test('changes current time programmatically', async ({ page }) => {
   await page.evaluate(() => {
     window.e2eVideo.setSrc('/media/big_buck_bunny.mp4');
     window.e2eVideo.load();
@@ -198,6 +198,70 @@ test('seeks, changes current time, and exposes duration', async ({ page }) => {
 
   const duration = await page.evaluate(() => window.e2eVideo.duration);
   expect(duration).toBeGreaterThan(5);
+});
+
+test('changes current time by clicking the time rail', async ({ page }) => {
+  await page.evaluate(() => {
+    window.e2eVideo.setSrc('/media/big_buck_bunny.mp4');
+    window.e2eVideo.load();
+  });
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.media.readyState)).toBeGreaterThanOrEqual(1);
+
+  const slider = page.locator('#player1-container .mejs__time-slider');
+  const box = await slider.boundingBox();
+  expect(box).not.toBeNull();
+
+  await slider.click({
+    position: {
+      x: box.width * 0.5,
+      y: box.height * 0.5
+    }
+  });
+
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.currentTime)).toBeGreaterThan(5);
+  await expect(slider).toHaveAttribute('aria-valuenow', /^(?!0(?:\.0*)?$)/);
+});
+
+test('rewinds after the pause event following ended', async ({ page }) => {
+  await page.evaluate(() => {
+    window.e2eVideo.setSrc('/media/big_buck_bunny.mp4');
+    window.e2eVideo.load();
+  });
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.media.readyState)).toBeGreaterThanOrEqual(1);
+
+  const callsAfterDispatch = await page.evaluate(() => {
+    window.e2eRewindCalls = [];
+    const setCurrentTime = window.e2eVideo.setCurrentTime.bind(window.e2eVideo);
+    window.e2eVideo.setCurrentTime = (time, userInteraction) => {
+      window.e2eRewindCalls.push({time, userInteraction});
+      return setCurrentTime(time, userInteraction);
+    };
+    Object.defineProperty(window.e2eVideo.proxy, 'paused', {
+      configurable: true,
+      get: () => false
+    });
+    window.e2eVideo.pause = () => {};
+    window.e2eVideo.media.dispatchEvent(new Event('ended'));
+    const callsAfterEnded = window.e2eRewindCalls.length;
+    window.e2eVideo.media.dispatchEvent(new Event('pause'));
+    return callsAfterEnded;
+  });
+
+  expect(callsAfterDispatch).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.e2eRewindCalls.length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.e2eRewindCalls.some(call => call.time === 0))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.currentTime)).toBeLessThan(1);
+});
+
+test('seeks with the keyboard and exposes duration', async ({ page }) => {
+  await page.evaluate(() => {
+    window.e2eVideo.setSrc('/media/big_buck_bunny.mp4');
+    window.e2eVideo.load();
+  });
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.media.readyState)).toBeGreaterThanOrEqual(1);
+
+  await page.evaluate(() => window.e2eVideo.setCurrentTime(5));
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.currentTime)).toBeGreaterThanOrEqual(5);
 
   await page.locator('#player1-container .mejs__container').press('ArrowRight');
   await expect.poll(() => page.evaluate(() => window.e2eVideo.currentTime)).toBeGreaterThanOrEqual(10);
