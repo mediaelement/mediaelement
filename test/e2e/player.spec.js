@@ -112,6 +112,28 @@ test('plays and pauses with Space from the video player container', async ({ pag
   await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(true);
 });
 
+test('keeps controls visible while hovered and hides them after the pointer leaves', async ({ page }) => {
+  const controls = page.locator('#player1-container .mejs__controls');
+  const playButton = page.locator('#player1-container .mejs__playpause-button button');
+
+  await page.evaluate(() => {
+    window.e2eVideo.options.controlsTimeoutMouseEnter = 500;
+    window.e2eVideo.options.controlsTimeoutMouseLeave = 500;
+  });
+
+  await controls.hover();
+  await playButton.click();
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(false);
+
+  await page.waitForTimeout(900);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.controlsAreVisible)).toBe(true);
+  await expect(controls).not.toHaveClass(/mejs__offscreen/);
+
+  await page.mouse.move(0, 0);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.controlsAreVisible)).toBe(false);
+  await expect(controls).toHaveClass(/mejs__offscreen/);
+});
+
 test('changes mute and volume state', async ({ page }) => {
   const muteButton = page.locator('#player1-container .mejs__mute button');
   const describedBy = await muteButton.getAttribute('aria-describedby');

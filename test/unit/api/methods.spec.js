@@ -147,6 +147,37 @@ describe('Methods', () => {
 		expect(player.controlsEnabled).toBe(false);
 	});
 
+	it('keeps controls visible while the controls are hovered', () => {
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.options = {
+			classPrefix: 'mejs__',
+			alwaysShowControls: false,
+			hideVideoControlsOnLoad: false,
+			hideVideoControlsOnPause: false
+		};
+		player.controlsAreVisible = true;
+		player.controlsEnabled = true;
+		player.isVideo = true;
+		Object.defineProperties(player, {
+			paused: {value: false, configurable: true},
+			readyState: {value: 4, configurable: true},
+			currentTime: {value: 5, configurable: true},
+			ended: {value: false, configurable: true}
+		});
+		player.container = document.createElement('div');
+		player.controls = document.createElement('div');
+		player.controls.className = 'mejs__controls';
+		player.controls.matches = vi.fn(() => true);
+		player.container.appendChild(player.controls);
+		player.getElement = (element) => element;
+		player.setControlsSize = vi.fn();
+
+		player.hideControls(false);
+
+		expect(player.controls.matches).toHaveBeenCalledWith(':hover');
+		expect(player.controlsAreVisible).toBe(true);
+	});
+
 	it('sets posters, changes skins, and resets player dimensions', () => {
 		vi.useFakeTimers();
 		const player = Object.create(MediaElementPlayer.prototype);
