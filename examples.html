@@ -18,7 +18,7 @@
         <link rel="stylesheet" href="css/mejs-site.css">
 
         <!-- library -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.css">
         
         <!-- Plugins -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.css">
@@ -81,7 +81,7 @@
 
                 <div class="player">
                     <video id="player-captions" width="640" height="360" preload="none" style="max-width: 100%" controls poster="images/big_buck_bunny.jpg">
-                        <source src="//github.com/mediaelement/mediaelement-files/blob/master/big_buck_bunny.mp4?raw=true" type="video/mp4">
+                        <source src="dist/big_buck_bunny.mp4" type="video/mp4">
                         <track src="dist/mediaelement.vtt" srclang="en" label="English" kind="captions" type="text/vtt">
                         <track src="dist/mediaelement_german.vtt" srclang="de" label="Deutsch" kind="captions" type="text/vtt">
                     </video>
@@ -91,13 +91,13 @@
 <pre>
     <code class="language-html js-escape-code">
     <!-- Import Mediaelement CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.css" rel="stylesheet">
     <!-- Import Mediaelement JS -->
-    <script src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement-and-player.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement.js"></script>
 
     <div class="player">
         <video id="player-demo" width="640" height="360" preload="none" style="max-width: 100%" controls poster="images/big_buck_bunny.jpg">
-            <source src="//github.com/mediaelement/mediaelement-files/blob/master/big_buck_bunny.mp4?raw=true" type="video/mp4">
+            <source src="dist/big_buck_bunny.mp4" type="video/mp4">
             <!-- Just add multiple <track> files, they get integrated automatically -->
             <track src="dist/mediaelement.vtt" srclang="en" label="English" kind="captions" type="text/vtt">
             <track src="dist/mediaelement_german.vtt" srclang="de" label="Deutsch" kind="subtitles" type="text/vtt">
@@ -110,6 +110,7 @@
         const playerCaptions = new MediaElementPlayer('player', {
             iconSprite: '/images/mejs-controls.svg', // path to svg-spritemap for all icons
         });
+    </script>
     </script>
     </code>
     <small class="badge"><span class="sr-only">Language:</span>HTML</small>
@@ -132,12 +133,12 @@
 <pre>
     <code class="language-html js-escape-code">
     <!-- Import Mediaelement CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.css">
     
     <!-- Import Mediaelement JS -->
-    <script src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement-and-player.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.js"></script>
 
     <div class="player">
         <video id="player-demo" width="640" height="360" preload="none" style="max-width: 100%" controls poster="images/big_buck_bunny.jpg">
@@ -156,8 +157,10 @@
         // or `document.querySelector()` for any selector
         const playerQuality = new MediaElementPlayer('player', {
             iconSprite: '/images/mejs-controls.svg', // path to svg-spritemap for all icons
+            iconPathQuality: '/images/mejs-quality.svg',
             features: ['playpause', 'current', 'progress', 'duration', 'volume', 'tracks', 'quality', 'fullscreen'], // add 'quality' feature
         });
+    </script>
     </script>
     </code>
 <small class="badge"><span class="sr-only">Language:</span>HTML</small>
@@ -177,9 +180,9 @@
         </footer>
 
         <!-- JS -->
-        <script src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement-and-player.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.js"></script>
-        <script>
+        <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement.js"></script>
+        <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement-plugins@latest/dist/quality/quality.min.js"></script>
+        <script type="module">
             document.addEventListener('DOMContentLoaded', function() {
                 new MediaElementPlayer('player-captions', {
                     iconSprite: '/images/mejs-controls.svg',
@@ -187,6 +190,7 @@
 
                 new MediaElementPlayer('player-quality', {
                     iconSprite: '/images/mejs-controls.svg',
+                    iconPathQuality: '/images/mejs-quality.svg',
                     features: ['playpause', 'current', 'progress', 'duration', 'volume', 'tracks', 'quality', 'fullscreen'],
 		        });
             });
