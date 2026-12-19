@@ -79,7 +79,9 @@ To add an icon: add the `<symbol id="icon-[name]">` to the sprite, add `'icon-[n
 
 ## TESTING
 
-After every code, configuration, documentation, or test change, run the complete validation command before completing the task:
+Documentation-only changes do not require running tests.
+
+After every code, configuration, or test change, run the complete validation command before completing the task:
 
 ```powershell
 npm run test:all

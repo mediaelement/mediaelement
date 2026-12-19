@@ -60,6 +60,39 @@ npm run dev
 npm run build
 ```
 
+### Example
+
+After running `npm run build`, the `build/` folder contains a complete player bundle in `mediaelement.js`. Include the stylesheet and player script, then add a media element:
+
+```html
+<!doctype html>
+<html>
+<head>
+	<link rel="stylesheet" href="build/mediaelementplayer.css">
+</head>
+<body>
+	<video id="player" width="640" height="360" controls>
+		<source src="video.mp4" type="video/mp4">
+	</video>
+
+	<script src="build/mediaelement.js"></script>
+	<script>
+		new MediaElementPlayer('player');
+	</script>
+</body>
+</html>
+```
+
+Optional renderers can be loaded separately from `build/renderers/` when needed:
+
+```html
+<script src="build/mediaelement.js"></script>
+<script src="build/renderers/vimeo.js"></script>
+<script src="build/renderers/youtube.js"></script>
+```
+
+Place `mediaelement.js` before any optional renderer scripts. The icon sprite should remain available as `build/mejs-controls.svg`, or set `iconSprite` to the correct sprite URL in the player options.
+
 ### Build Commands
 
 - `npm run build` - Production build with minification

@@ -148,12 +148,12 @@ if ( $is_vimeo ) {
 
 3. Inside the function `wpview_media_sandbox_styles()`, replace:
 ```
-$mediaelement = includes_url( "js/mediaelement/mediaelementplayer.min.css?$version" );
+$mediaelement = includes_url( "js/mediaelement/mediaelementplayer.css?$version" );
 
 ```
 with:
 ```
-$mediaelement = includes_url( "js/mediaelement/mediaelementplayer-legacy.min.css?$version" );
+$mediaelement = includes_url( "js/mediaelement/mediaelementplayer-legacy.css?$version" );
 ```
 
 <a id="wp-js-mediaelement"></a>
@@ -167,11 +167,11 @@ $mediaelement = includes_url( "js/mediaelement/mediaelementplayer-legacy.min.css
 
 1. Find the block:
 ```
-$scripts->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelement-and-player.min.js", array('jquery'), '2.22.0', 1 );
+$scripts->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelement.js", array('jquery'), '2.22.0', 1 );
 ```
 and replace all of that until you reach the end of the translations, with this:
 ```
-$scripts->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelement-and-player.min.js", array('jquery'), 'X.X.X', 1 );
+$scripts->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelement.js", array('jquery'), 'X.X.X', 1 );
 did_action( 'init' ) && $scripts->localize( 'mediaelement', 'mejsL10n', array(
 	'language' => get_bloginfo( 'language' ),
 	'strings'  => array(
@@ -260,20 +260,18 @@ did_action( 'init' ) && $scripts->localize( 'mediaelement', 'mejsL10n', array(
 		'mejs.yiddish'             => __( 'Yiddish' ),
 	),
 ) );
-$scripts->add( 'mediaelement-vimeo', "/wp-includes/js/mediaelement/renderers/vimeo.min.js", array('mediaelement'), 'X.X.X', 1 );
+$scripts->add( 'mediaelement-vimeo', "/wp-includes/js/mediaelement/renderers/vimeo.js", array('mediaelement'), 'X.X.X', 1 );
 $scripts->add( 'wp-mediaelement', "/wp-includes/js/mediaelement/wp-mediaelement$suffix.js", array('mediaelement'), false, 1 );
 ```
 being `X.X.X` the latest version you want to install.
 
-2. Remove `$scripts->add( 'froogaloop',  "/wp-includes/js/mediaelement/froogaloop.min.js", array(), '2.0' );`
-
-3. Replace:
+2. Replace:
 ```
-$styles->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelementplayer.min.css", array(), '2.22.0' );
+$styles->add( 'mediaelement', "/wp-includes/js/mediaelement/mediaelementplayer.css", array(), '2.22.0' );
 ```
 with:
 ```
-$styles->add( 'mediaelement',  "/wp-includes/js/mediaelement/mediaelementplayer-legacy.min.css", array(), 'X.X.X' );
+$styles->add( 'mediaelement',  "/wp-includes/js/mediaelement/mediaelementplayer-legacy.css", array(), 'X.X.X' );
 ```
 being `X.X.X` the latest version you want to install.
 
@@ -314,14 +312,14 @@ If you want to install any of them, refer to the new plugins repository clicking
 ## 2. Add Script and Stylesheet
 ```html
 <script src="/path/to/jquery.js"></script>
-<script src="/path/to/mediaelement-and-player.min.js"></script>
+<script src="/path/to/mediaelement.js"></script>
 <!-- Add any other renderers you need; see Use Renderers for more information -->
-<link rel="stylesheet" href="/path/to/mediaelementplayer.min.css" />
+<link rel="stylesheet" href="/path/to/mediaelementplayer.css" />
 ```
 
 If you wish to install the sources in different directories (i.e., all JavaScript files in a _js_, all CSS in a _styles_ etc.), add the following CSS update after the _mediaelementplayer.css_ reference (**only if the images are not in the same folder as the stylesheet**):
 ```html
-<link rel="stylesheet" href="/path/to/mediaelementplayer.min.css" />
+<link rel="stylesheet" href="/path/to/mediaelementplayer.css" />
 
 <style>
 .mejs__overlay-button {
@@ -336,7 +334,7 @@ If you wish to install the sources in different directories (i.e., all JavaScrip
 </style>
 ```
 
-Check the content of `mediaelementplayer.min.css` (or if you decided to use the old styles, `mediaelementplayer-legacy.min.css`) to customize any CSS related to the player.
+Check the content of `mediaelementplayer.css` (or if you decided to use the old styles, `mediaelementplayer-legacy.css`) to customize any CSS related to the player.
 
 Also, as an example, visit [this section](resources.md#styles) to have an idea on how can you customize the look-and-feel of the player.
 

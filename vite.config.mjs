@@ -1,17 +1,148 @@
-import { defineConfig } from 'vite';
+import { defineConfig, build as viteBuild } from 'vite';
 import { resolve } from 'path';
 import { readFileSync, readdirSync } from 'fs';
-import autoprefixer from 'autoprefixer';
-import cssnano from 'cssnano';
+import postcss from 'postcss';
+import postcssConfig from './postcss.config.mjs';
 
 // Read header for banner injection
 const header = readFileSync('./src/js/header.js', 'utf8');
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode }) => {
   const isProduction = mode === 'production';
+  const entryInputs = {
+    'mediaelement': resolve(process.cwd(), 'src/js/mediaelement.js'),
+    'renderers/dailymotion': resolve(process.cwd(), 'src/js/renderers/dailymotion.js'),
+    'renderers/facebook': resolve(process.cwd(), 'src/js/renderers/facebook.js'),
+    'renderers/soundcloud': resolve(process.cwd(), 'src/js/renderers/soundcloud.js'),
+    'renderers/twitch': resolve(process.cwd(), 'src/js/renderers/twitch.js'),
+    'renderers/youtube': resolve(process.cwd(), 'src/js/renderers/youtube.js'),
+    'renderers/vimeo': resolve(process.cwd(), 'src/js/renderers/vimeo.js')
+  };
+  const addHeader = {
+    name: 'add-header',
+    renderChunk(code, chunk) {
+      if (!chunk.fileName.includes('lang/') && !chunk.fileName.includes('.min')) {
+        return header + '\n' + code;
+      }
+      return code;
+    }
+  };
+  const removeConsole = {
+    name: 'remove-console-log',
+    renderChunk(code) {
+      if (isProduction) {
+        return code.replace(/console\.log\([^)]*\);?/g, '');
+      }
+      return code;
+    }
+  };
+  const copyAssets = {
+    name: 'copy-assets',
+    generateBundle() {
+      let index = readFileSync('index.html', 'utf8')
+        .replace('/mediaelementplayer.css', 'mediaelementplayer.css')
+        .replaceAll('/src/js/renderers/', 'renderers/')
+        .replaceAll('/src/js/languages/', 'lang/')
+        .replace('/src/js/mediaelement.js', 'mediaelement.js');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'index.html',
+        source: index
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'demo.js',
+        source: readFileSync('demo.js', 'utf8')
+      });
+      for (const file of readdirSync('src/js/languages')) {
+        if (file.endsWith('.js') && file !== 'en.js') {
+          const content = readFileSync(`src/js/languages/${file}`, 'utf8')
+            .replace(/\/\/.*?\.js/gm, '')
+            .replace(/\n{2,}/gm, '');
+          this.emitFile({
+            type: 'asset',
+            fileName: `lang/${file}`,
+            source: content
+          });
+        }
+      }
+    }
+  };
+  const processCss = {
+    name: 'process-css',
+    async generateBundle() {
+      for (const fileName of ['mediaelementplayer.css', 'mediaelementplayer-legacy.css']) {
+        const result = await postcss(postcssConfig.plugins).process(
+          readFileSync(`src/css/${fileName}`, 'utf8'),
+          {
+          from: `src/css/${fileName}`
+          }
+        );
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: result.css
+        });
+      }
+    }
+  };
+  const compatibilityBundles = {
+    name: 'compatibility-bundles',
+    generateBundle() {
+      if (!isProduction) {
+        return;
+      }
+
+      // Temporary backward-compatible aliases. Remove these two emitted files
+      // and the package.js entries after legacy consumers migrate.
+      const mediaElement = readFileSync('build/mediaelement.js');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'mediaelement-and-player.js',
+        source: mediaElement
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'mediaelement-and-player.min.js',
+        source: mediaElement
+      });
+    }
+  };
+  const entryNames = Object.keys(entryInputs);
+
+  if (isProduction && process.env.ME_STANDALONE_BUILDS !== '1') {
+    process.env.ME_STANDALONE_BUILDS = '1';
+    try {
+      for (let i = 0; i < entryNames.length; i++) {
+        await viteBuild({
+          configFile: false,
+          mode,
+          build: {
+            outDir: 'build',
+            publicDir: false,
+            emptyOutDir: i === 0,
+            minify: isProduction ? 'terser' : false,
+            sourcemap: !isProduction,
+            target: ['es2015', 'chrome61', 'firefox60', 'safari11', 'edge16'],
+            rollupOptions: {
+              input: {[entryNames[i]]: entryInputs[entryNames[i]]},
+              output: {
+                entryFileNames: '[name].js',
+                chunkFileNames: '[name].js',
+                assetFileNames: '[name].[ext]',
+                codeSplitting: false
+              }
+            }
+          },
+          plugins: [addHeader, removeConsole]
+        });
+      }
+    } finally {
+      delete process.env.ME_STANDALONE_BUILDS;
+    }
+  }
   
   return {
-    publicDir: resolve(process.cwd(), 'src/css'),
     test: {
       globals: true,
       environment: 'jsdom',
@@ -29,25 +160,17 @@ export default defineConfig(({ mode }) => {
       
       // Multiple entry points
       rollupOptions: {
-        input: {
-          'mediaelement': resolve(process.cwd(), 'src/js/utils/polyfill.js'),
-          'mediaelement-and-player': resolve(process.cwd(), 'src/js/player.js'),
-          'renderers/dailymotion': resolve(process.cwd(), 'src/js/renderers/dailymotion.js'),
-          'renderers/facebook': resolve(process.cwd(), 'src/js/renderers/facebook.js'),
-          'renderers/soundcloud': resolve(process.cwd(), 'src/js/renderers/soundcloud.js'),
-          'renderers/twitch': resolve(process.cwd(), 'src/js/renderers/twitch.js'),
-          'renderers/youtube': resolve(process.cwd(), 'src/js/renderers/youtube.js'),
-          'renderers/vimeo': resolve(process.cwd(), 'src/js/renderers/vimeo.js')
-        },
+        input: {[entryNames[0]]: entryInputs[entryNames[0]]},
         output: {
           // Remove hash from filenames for consistency with Grunt
           entryFileNames: '[name].js',
           chunkFileNames: '[name].js',
-          assetFileNames: '[name].[ext]'
+          assetFileNames: '[name].[ext]',
+          codeSplitting: false
         }
       },
       
-      // Generate both unminified and minified versions
+      // Minify production JavaScript bundles
       minify: isProduction ? 'terser' : false,
       
       // Source maps for debugging
@@ -57,186 +180,40 @@ export default defineConfig(({ mode }) => {
       target: ['es2015', 'chrome61', 'firefox60', 'safari11', 'edge16'],
       
       // Empty outDir before build
-      emptyOutDir: true
+      emptyOutDir: false
     },
     
     // Development server configuration
     server: {
       port: 3000,
-      open: '/demo/index.html'
+      open: '/'
     },
     
-    // CSS processing
-    css: {
-      postcss: {
-        plugins: [
-          autoprefixer({
-            overrideBrowserslist: ['last 5 versions', 'ie > 10', 'ios > 7', 'android > 3']
-          }),
-          ...(isProduction ? [cssnano()] : [])
-        ]
-      },
-      
-      // Process CSS files separately
-      modules: false
-    },
-    
-    // Plugin configuration
     plugins: [
+      addHeader,
+      removeConsole,
+      copyAssets,
+      processCss,
+      compatibilityBundles,
       {
         name: 'demo-root',
         configureServer(server) {
           server.middlewares.use((request, response, next) => {
-            if (request.url === '/' || request.url === '') {
-              response.statusCode = 302;
-              response.setHeader('Location', '/demo/index.html');
-              response.end();
+            if (request.url === '/mediaelementplayer.css' || request.url === '/mediaelementplayer-legacy.css') {
+              const fileName = request.url.slice(1);
+              try {
+                response.setHeader('Content-Type', 'text/css');
+                response.end(readFileSync(`src/css/${fileName}`, 'utf8'));
+              } catch (error) {
+                response.statusCode = 404;
+                response.end();
+              }
               return;
             }
             next();
           });
         }
-      },
-      // Custom plugin to handle CSS files like Grunt did
-      {
-        name: 'css-processing',
-        generateBundle() {
-          // Handle main CSS files
-          const cssFiles = [
-            'src/css/mediaelementplayer.css',
-            'src/css/mediaelementplayer-legacy.css'
-          ];
-          
-          cssFiles.forEach(cssFile => {
-            try {
-              const cssContent = readFileSync(cssFile, 'utf8');
-              const baseName = cssFile.split('/').pop().replace('.css', '');
-              
-              // Add processed CSS to bundle
-              this.emitFile({
-                type: 'asset',
-                fileName: `${baseName}.css`,
-                source: cssContent
-              });
-              
-              // Add minified version in production
-              if (isProduction) {
-                this.emitFile({
-                  type: 'asset',
-                  fileName: `${baseName}.min.css`,
-                  source: cssContent // Will be minified by cssnano
-                });
-              }
-            } catch (error) {
-              console.warn(`Could not process ${cssFile}:`, error.message);
-            }
-          });
-        }
-      },
-      
-      // Custom plugin to copy static assets
-      {
-        name: 'copy-assets',
-        generateBundle() {
-          // Copy images from src/css/
-          const imageExtensions = ['png', 'svg', 'gif'];
-          imageExtensions.forEach(ext => {
-            try {
-              const files = readdirSync('src/css');
-              files.forEach(file => {
-                if (file.endsWith(`.${ext}`)) {
-                  const content = readFileSync(`src/css/${file}`, 'utf8');
-                  this.emitFile({
-                    type: 'asset',
-                    fileName: file,
-                    source: content
-                  });
-                }
-              });
-            } catch (error) {
-              console.warn(`Could not copy ${ext} files:`, error.message);
-            }
-          });
-          
-          // Copy demo files
-          try {
-            const demoFiles = readdirSync('demo');
-            demoFiles.forEach(file => {
-              if (file !== '.' && file !== '..') {
-                const content = readFileSync(`demo/${file}`, 'utf8');
-                this.emitFile({
-                  type: 'asset',
-                  fileName: file,
-                  source: content
-                });
-              }
-            });
-          } catch (error) {
-            console.warn('Could not copy demo files:', error.message);
-          }
-          
-          // Copy translation files (except en.js)
-          try {
-            const langFiles = readdirSync('src/js/languages');
-            langFiles.forEach(file => {
-              if (file.endsWith('.js') && file !== 'en.js') {
-                let content = readFileSync(`src/js/languages/${file}`, 'utf8');
-                // Process content like Grunt did
-                content = content.replace(/\/\/.*?\.js/gm, '');
-                content = content.replace(/\n{2,}/gm, '');
-                
-                this.emitFile({
-                  type: 'asset',
-                  fileName: `lang/${file}`,
-                  source: content
-                });
-              }
-            });
-          } catch (error) {
-            console.warn('Could not copy translation files:', error.message);
-          }
-        }
-      },
-      
-      // Custom plugin to remove console.log statements
-      {
-        name: 'remove-console-log',
-        renderChunk(code) {
-          if (isProduction) {
-            // Remove console.log statements but keep other console methods
-            return code.replace(/console\.log\([^)]*\);?/g, '');
-          }
-          return code;
-        }
-      },
-      
-      // Custom plugin to add header banner
-      {
-        name: 'add-header',
-        renderChunk(code, chunk) {
-          // Add header to JS files (exclude language files and minified versions)
-          if (!chunk.fileName.includes('lang/') && !chunk.fileName.includes('.min')) {
-            return header + '\n' + code;
-          }
-          return code;
-        }
       }
-    ],
-    
-    // Resolve configuration
-    resolve: {
-      alias: {
-        '@': resolve(process.cwd(), 'src'),
-        '@utils': resolve(process.cwd(), 'src/js/utils'),
-        '@core': resolve(process.cwd(), 'src/js/core'),
-        '@features': resolve(process.cwd(), 'src/js/features'),
-        '@renderers': resolve(process.cwd(), 'src/js/renderers')
-      }
-    },
-    
-    // Optimize dependencies
-    optimizeDeps: {
-      include: ['global', 'svg4everybody']
-    }
+    ]
   };
 });

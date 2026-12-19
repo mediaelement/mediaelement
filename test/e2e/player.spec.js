@@ -19,7 +19,7 @@ async function waitForPlayers(page) {
 }
 
 async function openDemo(page, query = '') {
-  await page.goto(`/demo/index.html${query}`);
+  await page.goto(`/${query}`);
   await waitForPlayers(page);
 }
 
@@ -78,6 +78,8 @@ test('initializes video, DASH, and audio players with controls', async ({ page }
   await expect(page.locator('#player1-container .mejs__fullscreen-button')).toBeVisible();
   await expect(page.locator('#player1-container .mejs__captions-button')).toBeVisible();
   await expect(page.locator('#player1-container .mejs__chapters-button')).toBeVisible();
+  await expect(page.locator('#player1-container .mejs__playpause-button .mejs__icon-play use')).toHaveAttribute('xlink:href', 'mejs-controls.svg#icon-play');
+  await expect(page.locator('#player1-container .mejs__playpause-button .mejs__icon-play')).toBeVisible();
 
   await expect(page.locator('#player2-container .mejs__playpause-button')).toBeVisible();
   await expect(page.locator('#player2-container .mejs__volume-button')).toBeVisible();
@@ -96,7 +98,13 @@ test('vertically aligns control-bar icons, time text, and slider', async ({ page
       root.querySelector('.mejs__volume-button use'),
       root.querySelector('.mejs__fullscreen-button use'),
       ...root.querySelectorAll('.mejs__button svg')
-    ].filter((element) => element && element.getClientRects().length);
+    ].filter((element) => {
+      if (!element || !element.getClientRects().length) {
+        return false;
+      }
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
 
     const visibleElements = elements.filter((element) => getComputedStyle(element).display !== 'none');
     const centers = visibleElements.map((element) => {
@@ -312,7 +320,7 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
     }
   });
 
-  await page.goto('/demo/index.html?fakefullscreen=true');
+  await page.goto('/?fakefullscreen=true');
   await waitForPlayers(page);
 
   const fullscreenButton = page.locator('#player1-container .mejs__fullscreen-button button');
@@ -338,7 +346,7 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
 
 test('keeps a fake-fullscreen video centered after rotating the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/demo/index.html?fakefullscreen=true');
+  await page.goto('/?fakefullscreen=true');
   await waitForPlayers(page);
 
   await page.locator('#player1-container .mejs__fullscreen-button button').click();

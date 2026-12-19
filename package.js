@@ -1,7 +1,7 @@
 Package.describe({
     name: 'johndyer:mediaelement',
     summary: '*Official* MediaElement.js: <video> and <audio> made easy. One file. Any browser. Same UI.',
-    version: '7.1.0',
+    version: '8.0.0',
     git: 'https://github.com/mediaelement/mediaelement'
 });
 
@@ -48,7 +48,9 @@ Package.onUse(function(api) {
     }
 
     api.addFiles([
+        'build/mediaelement.js',
         'build/mediaelement-and-player.js',
+        'build/mediaelement-and-player.min.js',
         'build/mediaelementplayer.css',
         'build/mediaelementplayer-legacy.css'
     ], 'client');

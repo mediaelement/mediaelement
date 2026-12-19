@@ -85,7 +85,7 @@ Object.assign(MediaElementPlayer.prototype, {
 
 		fullscreenBtn.addEventListener('click', () => {
 			// toggle fullscreen
-			const isFullScreen = (Features.HAS_TRUE_NATIVE_FULLSCREEN && Features.IS_FULLSCREEN) || player.isFullScreen;
+			const isFullScreen = (Features.HAS_TRUE_NATIVE_FULLSCREEN && Features.isFullScreen()) || player.isFullScreen;
 
 			if (isFullScreen) {
 				player.exitFullScreen();
@@ -113,7 +113,7 @@ Object.assign(MediaElementPlayer.prototype, {
 
 		t.exitFullscreenCallback = (e) => {
 			const key = e.which || e.keyCode || 0;
-			if (t.options.enableKeyboard && key === 27 && ((Features.HAS_TRUE_NATIVE_FULLSCREEN && Features.IS_FULLSCREEN) || t.isFullScreen)) {
+			if (t.options.enableKeyboard && key === 27 && ((Features.HAS_TRUE_NATIVE_FULLSCREEN && Features.isFullScreen()) || t.isFullScreen)) {
 				player.exitFullScreen();
 			}
 		};
@@ -286,7 +286,7 @@ Object.assign(MediaElementPlayer.prototype, {
 		clearTimeout(t.containerSizeTimeout);
 
 		// come out of native fullscreen
-		if (Features.HAS_TRUE_NATIVE_FULLSCREEN && (Features.IS_FULLSCREEN || t.isFullScreen)) {
+		if (Features.HAS_TRUE_NATIVE_FULLSCREEN && (Features.isFullScreen() || t.isFullScreen)) {
 			Features.cancelFullScreen();
 		}
 

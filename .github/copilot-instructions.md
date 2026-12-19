@@ -2,7 +2,9 @@
 
 ## Required validation
 
-Every code, configuration, documentation, or test change must be followed by the complete project validation command:
+Documentation-only changes do not require running tests.
+
+Every code, configuration, or test change must be followed by the complete project validation command:
 
 ```powershell
 npm run test:all

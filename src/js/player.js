@@ -1,5 +1,6 @@
 'use strict';
 
+import './utils/polyfill';
 import window from 'global/window';
 import document from 'global/document';
 import mejs from './core/mejs';

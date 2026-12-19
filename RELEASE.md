@@ -29,7 +29,7 @@
 
 ### 6. Build release;
 
-`grunt`
+`npm run build`
 
 ### 7. check that mejs.version has been updated sucessfully below build/
 

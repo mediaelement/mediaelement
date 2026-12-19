@@ -1,5 +1,45 @@
 # Version History
 
+*8.0.0* (2026/12/19)
+
+## Breaking changes
+
+* The full player bundle is now named `mediaelement.js`. For backward compatibility, `mediaelement-and-player.js` and `mediaelement-and-player.min.js` are temporary copies of `mediaelement.js` and will be removed in a later release after users migrate.
+* JavaScript and CSS production outputs no longer use `.min.js` or `.min.css` filenames. Renderer files now remain `renderers/<name>.js`, while the player CSS files remain `mediaelementplayer.css` and `mediaelementplayer-legacy.css`.
+* The player and CSS output files are production-minified by default; users should update script and stylesheet URLs to the new names.
+* This is also the preperation to make a .esm bundle available in the future.
+
+## Features
+
+* Migrated the build from Grunt to Vite ([#3004](https://github.com/mediaelement/mediaelement/pull/3004)) by @FrederikG.
+* Added new active-state icons for the caption controls ([#3007](https://github.com/mediaelement/mediaelement/pull/3007)) by @digitas-git.
+* Added `playUserInteraction` and `pauseUserInteraction` properties to `MediaElementPlayer` ([#2786](https://github.com/mediaelement/mediaelement/pull/2786)) by @Akryum.
+* Added human-readable time formatting for the current and duration time displays ([#2987](https://github.com/mediaelement/mediaelement/pull/2987)) by @rkrusenb.
+* Improved control-bar icon alignment and icon rendering.
+* Added Spacebar support for play/pause in Firefox.
+* Updated the Vimeo player to hide the Vimeo UI and corrected its controls query parameters.
+* Updated the Facebook player integration to use its embedded controls and to switch back to MediaElement controls.
+* Added support for keeping the controls visible while hovering ([#2813](https://github.com/mediaelement/mediaelement/pull/2813)) by @Dananji.
+* Expanded Playwright coverage for Chromium and Firefox, fake fullscreen, responsive sizing, iPhone detection, and renderer behavior.
+
+## Bug fixes
+
+* Fixed the time slider's `aria-valuemax` and rail updates when the duration becomes known ([#3010](https://github.com/mediaelement/mediaelement/pull/3010)) by @Robotcell.
+* Improved time-slider accessibility during playback ([#2986](https://github.com/mediaelement/mediaelement/pull/2986)) by @rkrusenb.
+* Added player-specific volume slider IDs and improved volume labels for screen readers ([#2988](https://github.com/mediaelement/mediaelement/pull/2988)) by @rkrusenb.
+* Fixed subtitle labels used by screen readers ([#2990](https://github.com/mediaelement/mediaelement/pull/2990)) by @rkrusenb.
+* Fixed rewind behavior after a video reaches the end and is paused.
+* Fixed native Firefox fullscreen cancellation errors ([#2985](https://github.com/mediaelement/mediaelement/pull/2985)) by @hikmatkhangithub.
+* Fixed zero player height after initialization ([#2974](https://github.com/mediaelement/mediaelement/pull/2974)) by @monkey-ldb.
+* Fixed track and captions UI updates that occurred before controls were ready.
+* Fixed caption button selection to use the existing captions button.
+* Fixed source fallback for HLS and HTML5 so each available source is tried correctly ([#2997](https://github.com/mediaelement/mediaelement/pull/2997)) by @Cerdic.
+* Added a guard for `Element.closest` in volume mouse movement handling ([#2977](https://github.com/mediaelement/mediaelement/pull/2977)) by @davidnovodchuk.
+* Hid the native Vimeo UI when the Vimeo renderer is selected ([#2867](https://github.com/mediaelement/mediaelement/pull/2867)) by @AngelFQC.
+* Streamlined Vimeo iframe query parameter handling.
+* Updated demo media URLs to HTTPS ([#2999](https://github.com/mediaelement/mediaelement/pull/2999)) by @pzanella.
+* Fixed the deprecated JSDoc documentation link ([#3000](https://github.com/mediaelement/mediaelement/pull/3000)) by @swashbuck.
+
 *7.1.0* (2025/11/12)
 * Fixed a lot of fullscreen scaling and rotating bugs for different browser and devices.
 * Also included the fullscreen fixes of ([#2995](https://github.com/mediaelement/mediaelement/pull/2995)) by @awilfox and ([#2971](https://github.com/mediaelement/mediaelement/pull/2971)) by @swashbuck. This also fixes #2919 and #2644.

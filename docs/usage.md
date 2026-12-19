@@ -126,14 +126,14 @@ requirejs.config({
 		'path/to/hls': {deps: ['require'], exports: "Hls"},
         	// If you only need the shim and not the player, use
         	//'path/to/mediaelement': {deps: ['require'], exports: "MediaElement"}
-        	'path/to/mediaelement-and-player': {deps: ['require'], exports: "MediaElementPlayer"}
+        	'path/to/mediaelement': {deps: ['require'], exports: "MediaElementPlayer"}
 	}
 });
 
 // Later on the code...
 require(['path/to/hls'], function (Hls) {
 	window.Hls = Hls;
-	require(['path/to/mediaelement-and-player'], function (MediaElementPlayer) {
+	require(['path/to/mediaelement'], function (MediaElementPlayer) {
 		var player = new MediaElementPlayer('media-id', {
 			// Player configuration
 		});
@@ -154,7 +154,7 @@ import hlsjs from 'hls.js';
 import 'mediaelement';
 
 // Import stylesheet and shims
-import 'mediaelement/build/mediaelementplayer.min.css';
+import 'mediaelement/build/mediaelementplayer.css';
 
 export default class MediaElement extends Component {
 
@@ -287,11 +287,11 @@ componentDidMount() {
 
 <a id="features"></a>
 ## Add feature or plugin
-If you want to use a specific `feature` or [Plugin](https://github.com/mediaelement/mediaelement-plugins), just add it to the `features` array in the place you want the control for the `feature` or `plugin` to show. The array order is important as it's a reflection of the controlbar visualization. If it's a plugin and not a native feature, make sure to load the plugin javascript file too, after the `mediaelement-and-player.min.js`.
+If you want to use a specific `feature` or [Plugin](https://github.com/mediaelement/mediaelement-plugins), just add it to the `features` array in the place you want the control for the `feature` or `plugin` to show. The array order is important as it's a reflection of the controlbar visualization. If it's a plugin and not a native feature, make sure to load the plugin javascript file too, after `mediaelement.js`.
 
 ```html
 <script src="jquery.js"></script>
-<script src="mediaelement-and-player.min.js"></script>
+<script src="mediaelement.js"></script>
 <link rel="stylesheet" href="mediaelementplayer.css" />
 <script src="mejs-feature-[feature_name].js"></script>
 
@@ -311,12 +311,12 @@ $(document).ready(function() {
 <a id="renderers-usage"></a>
 ## Use Renderers
 
-After the `MediaElement` package has been loaded, include any renderer(s) you are planning to use that not part of the main bundle (`mediaelement-and-player.js`). For example, to include Vimeo and Twitch support:
+After the `MediaElement` package has been loaded, include any renderer(s) you are planning to use that are not part of the main bundle (`mediaelement.js`). For example, to include Vimeo and Twitch support:
 
 ```html
-<script src="/path/to/mediaelement-and-player.min.js"></script>
-<script src="/path/to/renderers/vimeo.min.js"></script>
-<script src="/path/to/renderers/twitch.min.js"></script>
+<script src="/path/to/mediaelement.js"></script>
+<script src="/path/to/renderers/vimeo.js"></script>
+<script src="/path/to/renderers/twitch.js"></script>
 ```
 By default, all the renderers will be called by their IDs and the plugin will try to detect the best one.
 

@@ -8,7 +8,7 @@
 	* [A word on `ES6` for Renderers](#es6)
 	* [CSS](#css)
 * [Node.js](#nodejs)
-* [Building with Grunt](#building)
+* [Building with Vite](#building)
 * [Make changes to the website](#website)
 
 <a id="development"></a>
@@ -34,8 +34,8 @@ As a final note, try to be aware of building it thinking on Accessibility. Take 
 * `/media` empty folder to import big files into, see https://github.com/mediaelement/mediaelement-files.
 * `/src` source folder for all css and js files.
   * `/css` source css files.
-    * `mediaelementplayer.css` default css styles.
-    * `mediaelementplayer-legacy.css` old legacy css styles.
+    * `mediaelementplayer.css` default CSS styles.
+    * `mediaelementplayer-legacy.css` old legacy CSS styles.
     * `mejs-controls.svg` svg-spritemap with all icons.
   * `/js` source js files.
     * `/core` core functionality of this library.
@@ -298,7 +298,7 @@ renderer.add([camelCaseRendererName]);
 Another things to consider when developing a new renderer:
 
 * Update the list of [Renderers/IDs](usage.md#renderers-usage) documentation.
-* Add an entry in the drop down list at `/test/player.html` and `/demo/index.html` to confirm that media for new renderer can be changed easily.
+* Add an entry in the drop down list at `/test/player.html` and `/index.html` to confirm that media for new renderer can be changed easily.
 
 ```html
 <label>Sources <select name="sources">
@@ -440,29 +440,18 @@ Sort CSS properties **alphabetically** to improve file size when using `gzip` co
 <a id="nodejs"></a>
 ## Node.js
 
-Since `MediaElement.js` uses [Grunt](http://gruntjs.com/) to compile it, Node.js is required. Download it at https://nodejs.org/ and follow the steps to install it, or install `node.js` with `npm`.
+Since `MediaElement.js` uses [Vite](https://vite.dev/) to compile it, Node.js is required. Download it at https://nodejs.org/ and follow the steps to install it, or install `node.js` with `npm`.
 
 Once installed, at the command prompt, type `npm install`, which will download all the necessary tools.
 
 <a id="building"></a>
-## Building with Grunt
+## Building with Vite
 
-To compile ALL the files, in your Terminal window just type `grunt` in the root of the project.
+To compile all the files, run `npm run build` from the root of the project.
 
-You can also type `grunt debug` to avoid removing the console messages.
+Use `npm run build:debug` for an unminified development build.
 
-Additionally, `grunt` can accept an extra option to create custom bundle.
-
-The way to use them is to append the keyword `--renderers`, followed by the comma-separated list of elements.
-
-The list must match the name of the files, meaning that if you wanna include the `x` renderer, it must exist a `src/js/renderers/x.js` file.
-
-For example:
-
-```
-# This will build a bundle with `HLS` and `DASH` renderers ONLY, plus all the default player features
-grunt --renderers=hls,dash
-```
+Custom build entry points are configured in `vite.config.mjs`. Each renderer entry must exist in `src/js/renderers/`.
 
 <a id="website"></a>
 ## Website
