@@ -116,4 +116,26 @@ describe('Properties', () => {
 		expect(player.seekUserInteraction).toBe(true);
 		expect(proxy.setCurrentTime).toHaveBeenCalledWith(25);
 	});
+
+	it('records playUserInteraction and pauseUserInteraction for playback methods', () => {
+		const proxy = {
+			play: vi.fn(() => Promise.resolve()),
+			pause: vi.fn()
+		};
+		const player = Object.create(MediaElementPlayer.prototype);
+		player.proxy = proxy;
+
+		player.play(true);
+		expect(player.playUserInteraction).toBe(true);
+		expect(proxy.play).toHaveBeenCalled();
+
+		player.pause(true);
+		expect(player.pauseUserInteraction).toBe(true);
+		expect(proxy.pause).toHaveBeenCalled();
+
+		player.play();
+		expect(player.playUserInteraction).toBe(false);
+		player.pause();
+		expect(player.pauseUserInteraction).toBe(false);
+	});
 });

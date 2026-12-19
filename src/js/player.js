@@ -124,7 +124,20 @@ export const config = {
 	// If error happens, set up HTML message via string or function
 	customError: null,
 	// Array of keyboard actions such as play/pause
-	keyActions: [],
+	keyActions: [
+		{
+			keys: [
+				179 // GOOGLE play/pause button
+			],
+			action: (player) => {
+				if (player.paused || player.ended) {
+					player.play(true);
+				} else {
+					player.pause(true);
+				}
+			}
+		}
+	],
 	// Hide WAI-ARIA video player title so it can be added externally on the website
 	hideScreenReaderTitle: false
 };
@@ -676,11 +689,11 @@ class MediaElementPlayer {
 						;
 
 						if (t.paused && pressed) {
-							t.pause();
+							t.pause(true);
 						} else if (t.paused) {
-							t.play();
+							t.play(true);
 						} else {
-							t.pause();
+							t.pause(true);
 						}
 
 						button.setAttribute('aria-pressed', !pressed);
@@ -1395,9 +1408,9 @@ class MediaElementPlayer {
 			layer.addEventListener('click', (e) => {
 				if (t.options.clickToPlayPause) {
 					if (t.paused) {
-						t.play();
+						t.play(true);
 					} else {
-						t.pause();
+						t.pause(true);
 					}
 
 					e.preventDefault();
@@ -1638,9 +1651,9 @@ class MediaElementPlayer {
 				;
 
 				if (t.paused) {
-					t.play();
+					t.play(true);
 				} else {
-					t.pause();
+					t.pause(true);
 				}
 
 				button.setAttribute('aria-pressed', !!pressed);
@@ -1836,11 +1849,19 @@ class MediaElementPlayer {
 		return this.getSrc();
 	}
 
-	play () {
+	/**
+	 * @param {boolean} userInteraction Use `true` when the call comes from user interaction.
+	 */
+	play (userInteraction = false) {
+		this.playUserInteraction = userInteraction;
 		return this.proxy.play();
 	}
 
-	pause () {
+	/**
+	 * @param {boolean} userInteraction Use `true` when the call comes from user interaction.
+	 */
+	pause (userInteraction = false) {
+		this.pauseUserInteraction = userInteraction;
 		return this.proxy.pause();
 	}
 

@@ -183,6 +183,8 @@ seeking | Return whether a seek is in progress | `player.media` | X |
 src | Set or return the current source. The wrapper setter accepts a URL, a source object, or an array of source objects. | `player`, `player.media` | X | X
 volume | Set or return the volume from `0` to `1` | `player`, `player.media` | X | X
 seekUserInteraction | Indicate whether the most recent call to `player.setCurrentTime()` was marked as user-initiated; it is `undefined` until that method is called | `player` | X | X
+playUserInteraction | Return whether the last `player.play()` call was marked as user-initiated | `player` | X |
+pauseUserInteraction | Return whether the last `player.pause()` call was marked as user-initiated | `player` | X |
 
 The wrapper also exposes the legacy properties `bufferedBytes`, `bufferedTime`, `initialTime`, and `startOffsetTime` for compatibility. They are not consistently implemented by current renderers or part of the modern HTML media API; prefer `buffered`, `seekable`, and `currentTime`.
 
@@ -192,8 +194,8 @@ The wrapper also exposes the legacy properties `bufferedBytes`, `bufferedTime`, 
 Method | Available on | Description
 ------ | ------------ | -----------
 load() | `player`, `player.media` | Reload the active source
-play() | `player`, `player.media` | Start playback; a renderer may return a promise
-pause() | `player`, `player.media` | Pause playback
+play(userInteraction = false) | `player`, `player.media` | Start playback; a renderer may return a promise
+pause(userInteraction = false) | `player`, `player.media` | Pause playback
 canPlayType(type) | `player`, `player.media` | Ask the active renderer whether it supports a MIME type
 remove() | `player` | Destroy the player controls, remove renderer resources, and restore the original node
 destroy() | `player.media` | Remove the standalone `MediaElement` wrapper and restore a clone of the original node
@@ -260,6 +262,27 @@ controlshidden | The player controls are hidden (dispatched on the player contai
 enteredfullscreen | The player enters fullscreen mode (dispatched on the player container)
 exitedfullscreen | The player exits fullscreen mode (dispatched on the player container)
 rendererready | The media renderer is ready (dispatched on the original media element or the MediaElement wrapper, depending on the renderer)
+
+<a id="examples"></a>
+### Examples
+
+#### Detect if play/pause event comes from user interaction
+
+```js
+mediaElement.addEventListener('play', () => {
+	if (player.playUserInteraction) {
+		// Example: Send event to WebSocket
+	}
+});
+
+mediaElement.addEventListener('pause', () => {
+	const userInteraction = player.pauseUserInteraction &&
+		player.currentTime < player.duration;
+	if (userInteraction) {
+		// Example: Send event to WebSocket
+	}
+});
+```
 
 ________
 [Back to Main](../README.md)

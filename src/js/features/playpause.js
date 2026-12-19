@@ -51,9 +51,9 @@ Object.assign(MediaElementPlayer.prototype, {
 		play.innerHTML = generateControlButton(t.id, pauseTitle, playTitle, `${t.media.options.iconSprite}`, ['icon-play', 'icon-pause', 'icon-replay'], `${t.options.classPrefix}`);
 		play.addEventListener('click', () => {
 			if (t.paused) {
-				t.play();
+				t.play(true);
 			} else {
-				t.pause();
+				t.pause(true);
 			}
 		});
 
@@ -62,9 +62,9 @@ Object.assign(MediaElementPlayer.prototype, {
 			keys: [32], // SPACEBAR
 			action: (player) => {
 				if (player.paused || player.ended) {
-					player.play();
+					player.play(true);
 				} else {
-					player.pause();
+					player.pause(true);
 				}
 			}
 		});
