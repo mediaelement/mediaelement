@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect, devices } = require('@playwright/test');
 
 async function waitForPlayers(page) {
   await page.waitForFunction(() => {
@@ -22,6 +22,32 @@ async function openDemo(page, query = '') {
   await page.goto(`/demo/index.html${query}`);
   await waitForPlayers(page);
 }
+
+test('detects iPhone user agents', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'iPhone device emulation is Chromium-only');
+
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    baseURL: 'http://127.0.0.1:4173'
+  });
+  const page = await context.newPage();
+
+  try {
+    await openDemo(page);
+
+    const result = await page.evaluate(() => ({
+      userAgent: navigator.userAgent,
+      isiPhone: window.mejs.Features.isiPhone,
+      isiOS: window.mejs.Features.isiOS
+    }));
+
+    expect(result.userAgent).toMatch(/iPhone/i);
+    expect(result.isiPhone).toBe(true);
+    expect(result.isiOS).toBe(true);
+  } finally {
+    await context.close();
+  }
+});
 
 async function getPlayers(page) {
   return page.evaluate(() => {
