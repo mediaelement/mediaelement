@@ -87,6 +87,9 @@ npm run test:all
 
 This runs JavaScript and CSS linting, the complete Vitest unit suite, the Vite production build, and the complete Playwright Chromium suite. Do not finish or report success after only one suite or a focused test.
 
+- All browser testing must use the project's existing demo setup. Start it through the Vite/Playwright configuration and test `/demo/index.html`; do not create a separate HTML fixture or substitute an unrelated page.
+- For Playwright, use `npm run test:e2e` or the existing Playwright configuration. For manual browser testing, start `npm run dev` and open `/demo/index.html`.
+
 After every change, also maintain the pull-request CI setup in [.github/workflows/pull-request.yml](.github/workflows/pull-request.yml):
 
 - If test setup changes, update the workflow to run any additional tests.
