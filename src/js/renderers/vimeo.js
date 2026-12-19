@@ -406,23 +406,19 @@ const vimeoIframeRenderer = {
 			standardUrl = `https://player.vimeo.com/video/${VimeoApi.getVimeoId(mediaFiles[0].src)}`
 		;
 
-		let queryArgs = ~mediaFiles[0].src.indexOf('?') ? `?${mediaFiles[0].src.slice(mediaFiles[0].src.indexOf('?') + 1)}` : '';
-		const args = [];
+		let queryArgs = ~mediaFiles[0].src.indexOf('?') ? mediaFiles[0].src.slice(mediaFiles[0].src.indexOf('?') + 1) : '';
+		const args = queryArgs ? queryArgs.split('&').filter((arg) => !/^controls=/i.test(arg)) : [];
 
-		if (queryArgs.indexOf('controls') === -1) {
-			args.push('controls=0');
-		} else if (/controls=(?:true|false)/i.test(queryArgs)) {
-			queryArgs = queryArgs.replace(/controls=(?:true|false)/i, 'controls=0');
-		}
+		args.push('controls=0');
 
-		if (mediaElement.originalNode.autoplay && queryArgs.indexOf('autoplay') === -1) {
+		if (mediaElement.originalNode.autoplay && !args.some((arg) => /^autoplay=/i.test(arg))) {
 			args.push('autoplay=1');
 		}
-		if (mediaElement.originalNode.loop && queryArgs.indexOf('loop') === -1) {
+		if (mediaElement.originalNode.loop && !args.some((arg) => /^loop=/i.test(arg))) {
 			args.push('loop=1');
 		}
 
-		queryArgs = `${queryArgs}${queryArgs ? '&' : '?'}${args.join('&')}`.replace(/[?&]$/, '');
+		queryArgs = args.length ? `?${args.join('&')}` : '';
 
 		// Create Vimeo <iframe> markup
 		vimeoContainer.setAttribute('id', vimeo.id);
