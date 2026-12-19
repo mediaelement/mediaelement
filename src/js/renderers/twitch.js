@@ -1,5 +1,7 @@
 'use strict';
 
+import mejs from '../core/mejs';
+
 /**
  * Twitch renderer
  *

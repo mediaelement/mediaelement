@@ -68,12 +68,12 @@ for (var i = 0; i < sourcesTotal; i++) {
 
 		var
 			media = this.closest('.players').querySelector('.mejs__container').id,
-			player = mejs.players[media]
+			player = window.mejs.players[media]
 		;
 
 		player.setSrc(this.value.replace('&amp;', '&'));
 		player.load();
-		if (!mejs.Features.isiOS && !mejs.Features.isAndroid) {
+		if (!window.mejs.Features.isiOS && !window.mejs.Features.isAndroid) {
 			player.play();
 		}
 
@@ -85,7 +85,7 @@ for (var i = 0; i < sourcesTotal; i++) {
 	});
 
 	// These media types cannot play at all on iOS, so disabling them
-	if (mejs.Features.isiOS) {
+	if (window.mejs.Features.isiOS) {
 		if (sourcesSelector[i].querySelector('option[value$="webm"]')) {
 			sourcesSelector[i].querySelector('option[value$="webm"]').disabled = true;
 		}
@@ -100,12 +100,12 @@ for (var i = 0; i < sourcesTotal; i++) {
 
 document.addEventListener('DOMContentLoaded', function () {
 
-	mejs.i18n.language(lang);
+	window.mejs.i18n.language(lang);
 
 	var mediaElements = document.querySelectorAll('video, audio'), i, total = mediaElements.length;
 
 	for (i = 0; i < total; i++) {
-		new MediaElementPlayer(mediaElements[i], {
+		new window.MediaElementPlayer(mediaElements[i], {
 			stretching: stretching,
 			fakeFullscreen: fakefullscreen,
 			iconSprite: 'mejs-controls.svg',

@@ -451,6 +451,27 @@ test('switches the video source to the local MP4 and updates player information'
   await expect(page.locator('#player1-rendername .renderer')).not.toBeEmpty();
 });
 
+test('switches the video source to YouTube and initializes the iframe renderer', async ({ page }) => {
+  const youtubeSource = 'https://www.youtube.com/watch?v=twYp6W6vt2U';
+  const videoSelect = page.locator('#player1-container select[name="sources"]');
+  await videoSelect.selectOption(youtubeSource);
+
+  await expect.poll(() => page.evaluate(() => {
+    const container = document.querySelector('#player1-container .mejs__container');
+    const player = window.mejs.players[container.id];
+    return {
+      src: player.getSrc(),
+      renderer: player.media.rendererName
+    };
+  })).toEqual({
+    src: youtubeSource,
+    renderer: 'youtube_iframe'
+  });
+
+  await expect(page.locator('#player1-rendername .renderer')).toHaveText('youtube_iframe');
+  await expect(page.locator('#player1-container iframe')).toBeVisible();
+});
+
 test('hides the Vimeo native UI when selecting the Vimeo source', async ({ page }) => {
   const videoSelect = page.locator('#player1-container select[name="sources"]');
   await videoSelect.selectOption('https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0');
