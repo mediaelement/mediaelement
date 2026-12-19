@@ -348,8 +348,35 @@ test('hides the Vimeo native UI when selecting the Vimeo source', async ({ page 
 
   await expect(page.locator('#player1-container iframe[src*="player.vimeo.com"]')).toHaveAttribute(
     'src',
-    /[?&]controls=false(?:[&#]|$)/
+    /[?&]controls=0(?:[&#]|$)/
   );
+});
+
+test('plays the Vimeo source after selecting it in the demo', async ({ page }) => {
+  const videoSelect = page.locator('#player1-container select[name="sources"]');
+  await videoSelect.selectOption('https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0');
+
+  const iframe = page.locator('#player1-container iframe[src*="player.vimeo.com"]');
+  await expect(iframe).toHaveAttribute('src', /[?&]controls=0(?:[&#]|$)/);
+  await expect(iframe).toHaveAttribute('data-ready', 'true');
+
+  const container = page.locator('#player1-container .mejs__container');
+  await expect(container).toBeVisible();
+
+  const playButton = page.locator('#player1-container .mejs__playpause-button button');
+  await playButton.click();
+  await expect.poll(() => page.evaluate(() => {
+    const element = document.querySelector('#player1-container .mejs__container');
+    return window.mejs.players[element.id].paused;
+  })).toBe(true);
+
+  await playButton.click();
+
+  await expect.poll(() => page.evaluate(() => {
+    const element = document.querySelector('#player1-container .mejs__container');
+    return window.mejs.players[element.id].paused;
+  })).toBe(false);
+  await expect(page.locator('#player1-container .mejs__playpause-button')).toHaveClass(/mejs__pause/);
 });
 
 test('switches all video renderer options without leaving stale source information', async ({ page }) => {

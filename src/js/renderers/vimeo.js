@@ -410,9 +410,9 @@ const vimeoIframeRenderer = {
 		const args = [];
 
 		if (queryArgs.indexOf('controls') === -1) {
-			args.push('controls=false');
-		} else if (queryArgs.indexOf('controls=true') > -1) {
-			queryArgs = queryArgs.replace('controls=true', 'controls=false');
+			args.push('controls=0');
+		} else if (/controls=(?:true|false)/i.test(queryArgs)) {
+			queryArgs = queryArgs.replace(/controls=(?:true|false)/i, 'controls=0');
 		}
 
 		if (mediaElement.originalNode.autoplay && queryArgs.indexOf('autoplay') === -1) {
@@ -422,7 +422,7 @@ const vimeoIframeRenderer = {
 			args.push('loop=1');
 		}
 
-		queryArgs = `${queryArgs}${queryArgs ? '&' : '?'}${args.join('&')}`
+		queryArgs = `${queryArgs}${queryArgs ? '&' : '?'}${args.join('&')}`.replace(/[?&]$/, '');
 
 		// Create Vimeo <iframe> markup
 		vimeoContainer.setAttribute('id', vimeo.id);
