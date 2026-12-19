@@ -1,7 +1,5 @@
 'use strict';
 
-/* eslint-disable no-import-assign */
-
 import * as general from '../../src/js/utils/general';
 import * as time from '../../src/js/utils/time';
 import * as media from '../../src/js/utils/media';

@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production';
   
   return {
-    publicDir: resolve(__dirname, 'src/css'),
+    publicDir: resolve(process.cwd(), 'src/css'),
     test: {
       globals: true,
       environment: 'jsdom',
@@ -30,14 +30,14 @@ export default defineConfig(({ mode }) => {
       // Multiple entry points
       rollupOptions: {
         input: {
-          'mediaelement': resolve(__dirname, 'src/js/utils/polyfill.js'),
-          'mediaelement-and-player': resolve(__dirname, 'src/js/player.js'),
-          'renderers/dailymotion': resolve(__dirname, 'src/js/renderers/dailymotion.js'),
-          'renderers/facebook': resolve(__dirname, 'src/js/renderers/facebook.js'),
-          'renderers/soundcloud': resolve(__dirname, 'src/js/renderers/soundcloud.js'),
-          'renderers/twitch': resolve(__dirname, 'src/js/renderers/twitch.js'),
-          'renderers/youtube': resolve(__dirname, 'src/js/renderers/youtube.js'),
-          'renderers/vimeo': resolve(__dirname, 'src/js/renderers/vimeo.js')
+          'mediaelement': resolve(process.cwd(), 'src/js/utils/polyfill.js'),
+          'mediaelement-and-player': resolve(process.cwd(), 'src/js/player.js'),
+          'renderers/dailymotion': resolve(process.cwd(), 'src/js/renderers/dailymotion.js'),
+          'renderers/facebook': resolve(process.cwd(), 'src/js/renderers/facebook.js'),
+          'renderers/soundcloud': resolve(process.cwd(), 'src/js/renderers/soundcloud.js'),
+          'renderers/twitch': resolve(process.cwd(), 'src/js/renderers/twitch.js'),
+          'renderers/youtube': resolve(process.cwd(), 'src/js/renderers/youtube.js'),
+          'renderers/vimeo': resolve(process.cwd(), 'src/js/renderers/vimeo.js')
         },
         output: {
           // Remove hash from filenames for consistency with Grunt
@@ -100,7 +100,7 @@ export default defineConfig(({ mode }) => {
       // Custom plugin to handle CSS files like Grunt did
       {
         name: 'css-processing',
-        generateBundle(options, bundle) {
+        generateBundle() {
           // Handle main CSS files
           const cssFiles = [
             'src/css/mediaelementplayer.css',
@@ -137,7 +137,7 @@ export default defineConfig(({ mode }) => {
       // Custom plugin to copy static assets
       {
         name: 'copy-assets',
-        generateBundle(options, bundle) {
+        generateBundle() {
           // Copy images from src/css/
           const imageExtensions = ['png', 'svg', 'gif'];
           imageExtensions.forEach(ext => {
@@ -201,7 +201,7 @@ export default defineConfig(({ mode }) => {
       // Custom plugin to remove console.log statements
       {
         name: 'remove-console-log',
-        renderChunk(code, chunk) {
+        renderChunk(code) {
           if (isProduction) {
             // Remove console.log statements but keep other console methods
             return code.replace(/console\.log\([^)]*\);?/g, '');
@@ -226,11 +226,11 @@ export default defineConfig(({ mode }) => {
     // Resolve configuration
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src'),
-        '@utils': resolve(__dirname, 'src/js/utils'),
-        '@core': resolve(__dirname, 'src/js/core'),
-        '@features': resolve(__dirname, 'src/js/features'),
-        '@renderers': resolve(__dirname, 'src/js/renderers')
+        '@': resolve(process.cwd(), 'src'),
+        '@utils': resolve(process.cwd(), 'src/js/utils'),
+        '@core': resolve(process.cwd(), 'src/js/core'),
+        '@features': resolve(process.cwd(), 'src/js/features'),
+        '@renderers': resolve(process.cwd(), 'src/js/renderers')
       }
     },
     
