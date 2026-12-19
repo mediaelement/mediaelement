@@ -114,17 +114,26 @@ test('plays and pauses the video and audio players', async ({ page }) => {
   const videoButton = page.locator('#player1-container .mejs__playpause-button button');
   await videoButton.click();
   await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.playUserInteraction)).toBe(true);
   await expect(page.locator('#player1-container .mejs__playpause-button')).toHaveClass(/mejs__pause/);
 
   await videoButton.click();
   await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.pauseUserInteraction)).toBe(true);
   await expect(page.locator('#player1-container .mejs__playpause-button')).toHaveClass(/mejs__play/);
 
   const audioButton = page.locator('#player2-container .mejs__playpause-button button');
   await audioButton.click();
   await expect.poll(() => page.evaluate(() => window.e2eAudio.paused)).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.e2eAudio.playUserInteraction)).toBe(true);
   await audioButton.click();
   await expect.poll(() => page.evaluate(() => window.e2eAudio.paused)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.e2eAudio.pauseUserInteraction)).toBe(true);
+
+  await page.evaluate(() => window.e2eVideo.play());
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.playUserInteraction)).toBe(false);
+  await page.evaluate(() => window.e2eVideo.pause());
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.pauseUserInteraction)).toBe(false);
 });
 
 test('plays and pauses with Space from the video player container', async ({ page }) => {
@@ -133,9 +142,11 @@ test('plays and pauses with Space from the video player container', async ({ pag
 
   await page.keyboard.press('Space');
   await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.playUserInteraction)).toBe(true);
 
   await page.keyboard.press('Space');
   await expect.poll(() => page.evaluate(() => window.e2eVideo.paused)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.e2eVideo.pauseUserInteraction)).toBe(true);
 });
 
 test('keeps controls visible while hovered and hides them after the pointer leaves', async ({ page }) => {

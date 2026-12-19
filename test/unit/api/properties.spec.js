@@ -127,11 +127,11 @@ describe('Properties', () => {
 
 		player.play(true);
 		expect(player.playUserInteraction).toBe(true);
-		expect(proxy.play).toHaveBeenCalled();
+		expect(proxy.play).toHaveBeenCalledTimes(1);
 
 		player.pause(true);
 		expect(player.pauseUserInteraction).toBe(true);
-		expect(proxy.pause).toHaveBeenCalled();
+		expect(proxy.pause).toHaveBeenCalledTimes(1);
 
 		player.play();
 		expect(player.playUserInteraction).toBe(false);
