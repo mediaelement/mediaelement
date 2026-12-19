@@ -6,7 +6,7 @@ import window from 'global/window';
 const mejs = {};
 
 // version number
-mejs.version = '8.0.0';
+mejs.version = '8.0.1';
 
 // Basic HTML5 settings
 mejs.html5media = {

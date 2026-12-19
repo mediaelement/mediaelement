@@ -1,5 +1,11 @@
 # Version History
 
+*8.0.1* (2026/12/19)
+
+## Bug fixes
+
+* Fixed renderer demo imports by using ES module imports and added the YouTube renderer to the demo.
+
 *8.0.0* (2026/12/19)
 
 ## Breaking changes
