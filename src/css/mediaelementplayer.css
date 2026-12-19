@@ -61,6 +61,11 @@ Reference: http://blog.rrwd.nl/2015/04/04/the-screen-reader-text-class-why-and-h
     width: 100%;
 }
 
+.mejs__facebook .mejs__controls,
+.mejs__facebook .mejs__layers {
+    display: none !important;
+}
+
 .mejs__embed,
 .mejs__embed body {
     background: #000;

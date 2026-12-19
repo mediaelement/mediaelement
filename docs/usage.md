@@ -375,7 +375,7 @@ Native video/audio | `html5` | --- | video/mp4, audio/mp4, video/webm, audio/mpe
 HLS native | `native_hls` | [`hls.js` API](https://github.com/dailymotion/hls.js/blob/master/docs/API.md) | application/x-mpegURL, vnd.apple.mpegURL
 M(PEG)-DASH native | `native_dash` | [`dash.js` Documentation](http://cdn.dashjs.org/latest/jsdoc/index.html) | application/dash+xml
 SoundCloud | `soundcloud_iframe` | [SoundCloud Widget API](https://developers.soundcloud.com/docs/api/html5-widget) | video/soundcloud, video/x-soundcloud
-Facebook | `facebook` | --- | video/facebook, video/x-facebook
+Facebook | `facebook` | [Facebook Embedded Video Player API](https://developers.facebook.com/docs/plugins/embedded-video-player/api) | video/facebook, video/x-facebook
 Vimeo | `vimeo_iframe` | [Vimeo Player API](https://github.com/vimeo/player.js) | video/vimeo, video/x-vimeo
 YouTube | `youtube_iframe` | [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) | video/youtube, video/x-youtube
 DailyMotion | `dailymotion_iframe` | [Dailymotion Player API](https://developer.dailymotion.com/player#player-api) | video/dailymotion, video/x-dailymotion
@@ -388,6 +388,7 @@ To know how well-supported are each one of the formats, visit http://caniuse.com
 
 
 **Notes**
+* Facebook videos show the Facebook embedded player's own UI instead of the MediaElement control bar and overlays. Meta currently provides no documented way to disable the Facebook UI: the [embed settings](https://developers.facebook.com/docs/plugins/embedded-video-player#settings) do not list a UI toggle, and the [JavaScript API reference](https://developers.facebook.com/docs/plugins/embedded-video-player/api#control-reference) documents playback methods but no method to hide the UI.
 * Support for `wmv` and `wma` has been dropped since most of the major players are not supporting it as well.
 * `ogg` formats will not play consistently in all browsers so it is strongly recommended a MP3 fallback for audio, or MP4 for video.
 * `wav` and `webm` formats will only play on Browsers that support it natively.

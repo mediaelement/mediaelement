@@ -89,6 +89,9 @@ const FacebookRenderer = {
 		fb.id = mediaElement.id + '_' + options.prefix;
 		fb.mediaElement = mediaElement;
 
+		const playerContainer = options.classPrefix &&
+			mediaElement.originalNode.closest(`.${options.classPrefix}container`);
+
 		if (mejs.Features.isiPhone && mediaElement.originalNode.getAttribute('poster')) {
 			poster = mediaElement.originalNode.getAttribute('poster');
 			mediaElement.originalNode.removeAttribute('poster');
@@ -159,7 +162,6 @@ const FacebookRenderer = {
 								fbContainer.className = 'fb-video';
 								fbContainer.setAttribute('data-href', url);
 								fbContainer.setAttribute('data-allowfullscreen', 'true');
-								fbContainer.setAttribute('data-controls', 'false');
 
 								mediaElement.originalNode.parentNode.insertBefore(fbContainer, mediaElement.originalNode);
 								mediaElement.originalNode.style.display = 'none';
@@ -370,7 +372,6 @@ const FacebookRenderer = {
 		fbContainer.className = 'fb-video';
 		fbContainer.setAttribute('data-href', src);
 		fbContainer.setAttribute('data-allowfullscreen', 'true');
-		fbContainer.setAttribute('data-controls', !!mediaElement.originalNode.controls);
 		mediaElement.originalNode.parentNode.insertBefore(fbContainer, mediaElement.originalNode);
 		mediaElement.originalNode.style.display = 'none';
 
@@ -381,8 +382,9 @@ const FacebookRenderer = {
 
 		fb.hide = () => {
 			fb.pause();
-			if (fbPlayer) {
-				fbContainer.style.display = 'none';
+			fbContainer.style.display = 'none';
+			if (playerContainer) {
+				playerContainer.classList.remove(`${options.classPrefix}facebook`);
 			}
 		};
 		fb.setSize = (width) => {
@@ -391,8 +393,9 @@ const FacebookRenderer = {
 			}
 		};
 		fb.show = () => {
-			if (fbPlayer) {
-				fbContainer.style.display = '';
+			fbContainer.style.display = '';
+			if (playerContainer) {
+				playerContainer.classList.add(`${options.classPrefix}facebook`);
 			}
 		};
 

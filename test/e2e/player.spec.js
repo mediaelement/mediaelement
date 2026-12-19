@@ -379,6 +379,38 @@ test('plays the Vimeo source after selecting it in the demo', async ({ page }) =
   await expect(page.locator('#player1-container .mejs__playpause-button')).toHaveClass(/mejs__pause/);
 });
 
+test('uses only the Facebook embed UI and restores MediaElement controls when switching back', async ({ page }) => {
+  const facebookSource = 'https://www.facebook.com/facebook/videos/10153231379946729/';
+  const videoSelect = page.locator('#player1-container select[name="sources"]');
+  await videoSelect.selectOption(facebookSource);
+
+  await expect.poll(() => page.evaluate(() => {
+    const element = document.querySelector('#player1-container .mejs__container');
+    const player = window.mejs.players[element.id];
+    return {
+      src: player.getSrc(),
+      renderer: player.media.rendererName
+    };
+  })).toEqual({
+    src: facebookSource,
+    renderer: 'facebook'
+  });
+
+  await expect(page.locator('#player1-rendername .src')).toContainText(facebookSource);
+  await expect(page.locator('#player1-rendername .renderer')).toHaveText('facebook');
+
+  const player = page.locator('#player1-container .mejs__container');
+  const facebookIframe = player.locator('iframe[src*="/plugins/video.php"]');
+  await expect(facebookIframe).toBeVisible();
+  await expect(player.locator('.mejs__controls')).toBeHidden();
+  await expect(player.locator('.mejs__layers')).toBeHidden();
+  await facebookIframe.click({ trial: true });
+
+  await videoSelect.selectOption('/media/big_buck_bunny.mp4');
+  await expect(facebookIframe).toBeHidden();
+  await expect(player.locator('.mejs__playpause-button button')).toBeVisible();
+});
+
 test('switches all video renderer options without leaving stale source information', async ({ page }) => {
   const videoSelect = page.locator('#player1-container select[name="sources"]');
   const sources = [
@@ -386,7 +418,8 @@ test('switches all video renderer options without leaving stale source informati
     'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     'https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd',
     'https://www.youtube.com/watch?v=twYp6W6vt2U',
-    'https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0'
+    'https://player.vimeo.com/video/108018156?title=0&byline=0&portrait=0&badge=0',
+    'https://www.facebook.com/facebook/videos/10153231379946729/'
   ];
 
   for (const source of sources) {
