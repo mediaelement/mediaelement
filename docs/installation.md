@@ -404,7 +404,7 @@ For more details and ways to set the player, please read the [Usage section](usa
 <a id="language"></a>
 ## 5. Set default language (Optional)
 
-By default, all the strings in `MediaElementJS` are in English. If you wanna set a different language for them, you need to set the language code via `mejs.i18n.locale.language` before the player instantiation, and specify the language in the media container in the `success` callback.
+By default, all the strings in `MediaElementJS` are in English. If you want to set a different language for them, use `mejs.i18n.language()` before the player instantiation, and specify the language in the media container in the `success` callback.
 
 Optionally, just can set the attribute `lang` in the `<html>` tag with the one you set before, to declare the default language of the text in the rest of the page as well.
 
