@@ -2,11 +2,10 @@
 
 import window from 'global/window';
 import document from 'global/document';
-import mejs from '../core/mejs';
-import {renderer} from '../core/renderer';
 import {createEvent} from '../utils/general';
-import {typeChecks} from '../utils/media';
 import {loadScript} from '../utils/dom';
+
+const mejs = window.mejs;
 
 /**
  * YouTube renderer
@@ -638,6 +637,6 @@ window.onYouTubePlayerAPIReady = () => {
 	YouTubeApi.iFrameReady();
 };
 
-typeChecks.push((url) => /\/\/(www\.youtube|youtu\.?be)/i.test(url) ? 'video/x-youtube' : null);
+mejs.Utils.typeChecks.push((url) => /\/\/(www\.youtube|youtu\.?be)/i.test(url) ? 'video/x-youtube' : null);
 
-renderer.add(YouTubeIframeRenderer);
+mejs.Renderers.add(YouTubeIframeRenderer);

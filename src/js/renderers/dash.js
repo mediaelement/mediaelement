@@ -1,12 +1,11 @@
 'use strict';
 
 import window from 'global/window';
-import mejs from '../core/mejs';
-import {renderer} from '../core/renderer';
 import {createEvent, isString} from '../utils/general';
-import {typeChecks} from '../utils/media';
-import {HAS_MSE} from '../utils/constants';
 import {loadScript} from '../utils/dom';
+import {HAS_MSE} from '../utils/constants';
+
+const mejs = window.mejs;
 
 /**
  * Native M(PEG)-Dash renderer
@@ -221,7 +220,7 @@ const DashNativeRenderer = {
 
 		if (mediaFiles && mediaFiles.length > 0) {
 			for (let i = 0, total = mediaFiles.length; i < total; i++) {
-				if (renderer.renderers[options.prefix].canPlayType(mediaFiles[i].type)) {
+				if (mejs.Renderers.renderers[options.prefix].canPlayType(mediaFiles[i].type)) {
 					node.setAttribute('src', mediaFiles[i].src);
 					if (typeof mediaFiles[i].drm !== 'undefined') {
 						options.dash.drm = mediaFiles[i].drm;
@@ -276,6 +275,6 @@ const DashNativeRenderer = {
  * Register Native M(PEG)-Dash type based on URL structure
  *
  */
-typeChecks.push((url) => ~(url.toLowerCase()).indexOf('.mpd') ? 'application/dash+xml' : null);
+mejs.Utils.typeChecks.push((url) => ~(url.toLowerCase()).indexOf('.mpd') ? 'application/dash+xml' : null);
 
-renderer.add(DashNativeRenderer);
+mejs.Renderers.add(DashNativeRenderer);

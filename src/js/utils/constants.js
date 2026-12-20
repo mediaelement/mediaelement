@@ -2,7 +2,9 @@
 
 import window from 'global/window';
 import document from 'global/document';
-import mejs from '../core/mejs';
+
+const mejs = window.mejs || {};
+window.mejs = mejs;
 
 export const NAV = window.navigator;
 export const UA = NAV.userAgent.toLowerCase();

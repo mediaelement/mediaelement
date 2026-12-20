@@ -7,7 +7,9 @@
 
 import window from 'global/window';
 import document from 'global/document';
-import mejs from '../core/mejs';
+
+const mejs = window.mejs || {};
+window.mejs = mejs;
 
 export function loadScript (url) {
 	return new Promise((resolve, reject) => {

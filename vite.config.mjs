@@ -41,6 +41,7 @@ export default defineConfig(async ({ mode }) => {
     generateBundle() {
       let index = readFileSync('index.html', 'utf8')
         .replace('/mediaelementplayer.css', 'mediaelementplayer.css')
+        .replace('/src/css/mediaelementplayer.css', 'mediaelementplayer.css')
         .replaceAll('/src/js/renderers/', 'renderers/')
         .replaceAll('/src/js/languages/', 'lang/')
         .replace('/src/js/mediaelement.js', 'mediaelement.js');
@@ -48,6 +49,20 @@ export default defineConfig(async ({ mode }) => {
         type: 'asset',
         fileName: 'index.html',
         source: index
+      });
+      const indexBuild = readFileSync('index-build.html', 'utf8')
+        .replace('/build/mediaelementplayer.css', 'mediaelementplayer.css')
+        .replace('/build/mediaelement.js', 'mediaelement.js')
+        .replaceAll('/build/favicon.', 'favicon.')
+        .replaceAll('/build/english', 'english')
+        .replaceAll('/build/german', 'german')
+        .replaceAll('/build/renderers/', 'renderers/')
+        .replaceAll('/build/lang/', 'lang/')
+        .replace('/build/demo.js', 'demo.js');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'index-build.html',
+        source: indexBuild
       });
       this.emitFile({
         type: 'asset',
@@ -194,26 +209,7 @@ export default defineConfig(async ({ mode }) => {
       removeConsole,
       copyAssets,
       processCss,
-      compatibilityBundles,
-      {
-        name: 'demo-root',
-        configureServer(server) {
-          server.middlewares.use((request, response, next) => {
-            if (request.url === '/mediaelementplayer.css' || request.url === '/mediaelementplayer-legacy.css') {
-              const fileName = request.url.slice(1);
-              try {
-                response.setHeader('Content-Type', 'text/css');
-                response.end(readFileSync(`src/css/${fileName}`, 'utf8'));
-              } catch (error) {
-                response.statusCode = 404;
-                response.end();
-              }
-              return;
-            }
-            next();
-          });
-        }
-      }
+      compatibilityBundles
     ]
   };
 });

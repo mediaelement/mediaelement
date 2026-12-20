@@ -1,5 +1,50 @@
 # Migration Guide
 
+## Migrating from `7.x` to `8.x` version
+
+Version 8 moved the build from Grunt to Vite. The player API and configuration options are unchanged, but the names of the distributed JavaScript and CSS files have changed.
+
+### Update bundle filenames
+
+The full player bundle is now named `mediaelement.js`. Update script references that previously used `mediaelement-and-player.js` or `mediaelement-and-player.min.js`:
+
+```html
+<!-- 7.x -->
+<script src="/path/to/mediaelement-and-player.min.js"></script>
+
+<!-- 8.x -->
+<script src="/path/to/mediaelement.js"></script>
+```
+
+For backward compatibility, 8.x temporarily also emits `mediaelement-and-player.js` and `mediaelement-and-player.min.js` as copies of `mediaelement.js`. These aliases will be removed in a future release, so integrations should migrate to `mediaelement.js`.
+
+### Update minified filenames
+
+JavaScript and CSS production files no longer use `.min.js` or `.min.css` filenames. Production builds are already minified, while `npm run build:debug` produces a non-minified build for development and debugging.
+
+| 7.x filename | 8.x filename |
+| --- | --- |
+| `mediaelementplayer.min.css` | `mediaelementplayer.css` |
+| `mediaelementplayer-legacy.min.css` | `mediaelementplayer-legacy.css` |
+| `mediaelement.min.js` | `mediaelement.js` |
+| `renderers/<name>.min.js` | `renderers/<name>.js` |
+
+Update stylesheet, player, and optional renderer URLs accordingly:
+
+```html
+<!-- 7.x -->
+<link rel="stylesheet" href="/path/to/mediaelementplayer.min.css">
+<script src="/path/to/mediaelement-and-player.min.js"></script>
+<script src="/path/to/renderers/vimeo.min.js"></script>
+
+<!-- 8.x -->
+<link rel="stylesheet" href="/path/to/mediaelementplayer.css">
+<script src="/path/to/mediaelement.js"></script>
+<script src="/path/to/renderers/vimeo.js"></script>
+```
+
+Load `mediaelement.js` before optional renderer scripts.
+
 ## Migrating from `6.x` to `7.x` version
 
 * Flash support removed. If you want to use flash you have to use version 6 or below.

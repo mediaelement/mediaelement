@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		new window.MediaElementPlayer(mediaElements[i], {
 			stretching: stretching,
 			fakeFullscreen: fakefullscreen,
-			iconSprite: 'mejs-controls.svg',
+			iconSprite: window.location.pathname.includes('index-build.html') ? '/build/mejs-controls.svg' : 'mejs-controls.svg',
 			success: function (media) {
 				var renderer = document.getElementById(media.id + '-rendername');
 

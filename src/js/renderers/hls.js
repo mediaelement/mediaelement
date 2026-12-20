@@ -1,12 +1,11 @@
 'use strict';
 
 import window from 'global/window';
-import mejs from '../core/mejs';
-import {renderer} from '../core/renderer';
 import {createEvent} from '../utils/general';
-import {HAS_MSE} from '../utils/constants';
-import {typeChecks} from '../utils/media';
 import {loadScript} from '../utils/dom';
+import {HAS_MSE} from '../utils/constants';
+
+const mejs = window.mejs;
 
 /**
  * Native HLS renderer
@@ -242,7 +241,7 @@ const HlsNativeRenderer = {
 
 		if (total > 0) {
 			for (; index < total; index++) {
-				if (renderer.renderers[options.prefix].canPlayType(mediaFiles[index].type)) {
+				if (mejs.Renderers.renderers[options.prefix].canPlayType(mediaFiles[index].type)) {
 					node.setAttribute('src', mediaFiles[index].src);
 					break;
 				}
@@ -309,6 +308,6 @@ const HlsNativeRenderer = {
  * Register Native HLS type based on URL structure
  *
  */
-typeChecks.push((url) => ~(url.toLowerCase()).indexOf('.m3u8') ? 'application/x-mpegURL' : null);
+mejs.Utils.typeChecks.push((url) => ~(url.toLowerCase()).indexOf('.m3u8') ? 'application/x-mpegURL' : null);
 
-renderer.add(HlsNativeRenderer);
+mejs.Renderers.add(HlsNativeRenderer);

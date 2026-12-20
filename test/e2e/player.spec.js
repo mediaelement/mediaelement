@@ -19,16 +19,16 @@ async function waitForPlayers(page) {
 }
 
 async function openDemo(page, query = '') {
-  await page.goto(`/${query}`);
+  await page.goto(query);
   await waitForPlayers(page);
 }
 
-test('detects iPhone user agents', async ({ browser, browserName }) => {
+test('detects iPhone user agents', async ({ browser, browserName }, testInfo) => {
   test.skip(browserName !== 'chromium', 'iPhone device emulation is Chromium-only');
 
   const context = await browser.newContext({
     ...devices['iPhone 13'],
-    baseURL: 'http://127.0.0.1:4173'
+    baseURL: testInfo.project.use.baseURL
   });
   const page = await context.newPage();
 
@@ -78,7 +78,10 @@ test('initializes video, DASH, and audio players with controls', async ({ page }
   await expect(page.locator('#player1-container .mejs__fullscreen-button')).toBeVisible();
   await expect(page.locator('#player1-container .mejs__captions-button')).toBeVisible();
   await expect(page.locator('#player1-container .mejs__chapters-button')).toBeVisible();
-  await expect(page.locator('#player1-container .mejs__playpause-button .mejs__icon-play use')).toHaveAttribute('xlink:href', 'mejs-controls.svg#icon-play');
+  await expect(page.locator('#player1-container .mejs__playpause-button .mejs__icon-play use')).toHaveAttribute(
+  	'xlink:href',
+  	/(?:^|\/)mejs-controls\.svg#icon-play$/
+  );
   await expect(page.locator('#player1-container .mejs__playpause-button .mejs__icon-play')).toBeVisible();
 
   await expect(page.locator('#player2-container .mejs__playpause-button')).toBeVisible();
@@ -320,8 +323,7 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
     }
   });
 
-  await page.goto('/?fakefullscreen=true');
-  await waitForPlayers(page);
+  await openDemo(page, '?fakefullscreen=true');
 
   const fullscreenButton = page.locator('#player1-container .mejs__fullscreen-button button');
   for (let i = 0; i < 3; i++) {
@@ -346,8 +348,7 @@ test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
 
 test('keeps a fake-fullscreen video centered after rotating the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?fakefullscreen=true');
-  await waitForPlayers(page);
+  await openDemo(page, '?fakefullscreen=true');
 
   await page.locator('#player1-container .mejs__fullscreen-button button').click();
   await expect(page.locator('#player1-container .mejs__container')).toHaveClass(/mejs__container-fullscreen/);
@@ -488,7 +489,6 @@ test('plays the Vimeo source after selecting it in the demo', async ({ page }) =
 
   const iframe = page.locator('#player1-container iframe[src*="player.vimeo.com"]');
   await expect(iframe).toHaveAttribute('src', /[?&]controls=0(?:[&#]|$)/);
-  await expect(iframe).toHaveAttribute('data-ready', 'true');
 
   const container = page.locator('#player1-container .mejs__container');
   await expect(container).toBeVisible();

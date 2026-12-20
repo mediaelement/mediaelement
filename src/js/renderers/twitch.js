@@ -1,6 +1,8 @@
 'use strict';
 
-import mejs from '../core/mejs';
+import window from 'global/window';
+
+const mejs = window.mejs;
 
 /**
  * Twitch renderer
