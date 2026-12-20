@@ -116,6 +116,43 @@
     <small class="badge"><span class="sr-only">Language:</span>HTML</small>
 </pre>
 
+                    <h3 class="headline-2">Chapters</h3>
+                    <p>Navigate through a video using chapters.</p>
+
+                    <div class="player">
+                        <video id="player-chapters" width="640" height="360" preload="none" style="max-width: 100%" controls poster="images/big_buck_bunny.jpg">
+                            <source src="dist/big_buck_bunny.mp4" type="video/mp4">
+                            <track src="dist/mediaelement_chapters.vtt" srclang="en" label="English" kind="chapters" type="text/vtt">
+                        </video>
+                    </div>
+
+                    <h4 class="headline-3 left">Code</h4>
+    <pre>
+        <code class="language-html js-escape-code">
+        <!-- Import Mediaelement CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelementplayer.css" rel="stylesheet">
+        <!-- Import Mediaelement JS -->
+        <script type="module" src="https://cdn.jsdelivr.net/npm/mediaelement@latest/build/mediaelement.js"></script>
+
+        <div class="player">
+            <video id="player-chapters" width="640" height="360" preload="none" style="max-width: 100%" controls poster="images/big_buck_bunny.jpg">
+                <source src="dist/big_buck_bunny.mp4" type="video/mp4">
+                <!-- Add a WebVTT track with kind="chapters" -->
+                <track src="dist/mediaelement_chapters.vtt" srclang="en" label="English" kind="chapters" type="text/vtt">
+            </video>
+        </div>
+
+        <script>
+            const playerChapters = new MediaElementPlayer('player-chapters', {
+                iconSprite: '/images/mejs-controls.svg',
+                chaptersLanguage: 'en', // optional: use this language when multiple chapter tracks are available
+                features: ['playpause', 'current', 'progress', 'duration', 'volume', 'tracks', 'fullscreen'],
+            });
+        </script>
+        </code>
+        <small class="badge"><span class="sr-only">Language:</span>HTML</small>
+    </pre>
+
                 <h3 class="headline-2">Quality Chooser Plugin</h3>
                 <p>Selection of multiple sources.</p>
 
@@ -186,6 +223,12 @@
             document.addEventListener('DOMContentLoaded', function() {
                 new MediaElementPlayer('player-captions', {
                     iconSprite: '/images/mejs-controls.svg',
+		        });
+
+                new MediaElementPlayer('player-chapters', {
+                    iconSprite: '/images/mejs-controls.svg',
+                    chaptersLanguage: 'en',
+                    features: ['playpause', 'current', 'progress', 'duration', 'volume', 'tracks', 'fullscreen'],
 		        });
 
                 new MediaElementPlayer('player-quality', {
