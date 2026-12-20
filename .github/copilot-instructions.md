@@ -2,9 +2,9 @@
 
 ## Required validation
 
-Documentation-only changes do not require running tests.
+Documentation-only, AI skill, and AI skill-template changes do not require running tests.
 
-Every code, configuration, or test change must be followed by the complete project validation command:
+Run the complete project validation command only when JavaScript or CSS source, build configuration, test configuration, or test files are changed:
 
 ```powershell
 npm run test:all

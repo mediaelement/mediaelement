@@ -79,9 +79,9 @@ To add an icon: add the `<symbol id="icon-[name]">` to the sprite, add `'icon-[n
 
 ## TESTING
 
-Documentation-only changes do not require running tests.
+Documentation-only, AI skill, and AI skill-template changes do not require running tests.
 
-After every code, configuration, or test change, run the complete validation command before completing the task:
+After JavaScript or CSS source, build configuration, test configuration, or test file changes, run the complete validation command before completing the task:
 
 ```powershell
 npm run test:all
