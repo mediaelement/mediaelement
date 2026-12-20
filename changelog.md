@@ -1,5 +1,19 @@
 # Version History
 
+*8.0.2* (2026/12/20)
+
+## Documentation
+
+* Added migration instructions for moving from 7.x to 8.x, including bundle, CSS, and renderer filename changes.
+
+## Tests
+
+* Updated Playwright coverage to test both source and production build demos.
+
+## Bugfix
+
+* Renderers should now work again, that were broken in release 8.0.0 - 8.0.1.
+
 *8.0.1* (2026/12/19)
 
 ## Bug fixes
