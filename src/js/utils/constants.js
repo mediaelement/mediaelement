@@ -46,8 +46,18 @@ for (let i = 0, total = html5Elements.length; i < total; i++) {
 	video = document.createElement(html5Elements[i]);
 }
 
-// Test if browsers support HLS natively (right now Safari, Android's Chrome and Stock browsers, and MS Edge)
-export const SUPPORTS_NATIVE_HLS = (IS_SAFARI || (IS_IE && /edge/i.test(UA)));
+export const getChromeVersion = (userAgent) => {
+	const match = userAgent.match(/chrome\/(\d+)/i);
+	return match ? parseInt(match[1], 10) : 0;
+};
+
+// Test if browsers support HLS natively (Safari, Chrome 142+, legacy Edge)
+export const supportsNativeHLS = (isSafari, isChrome, isIE, userAgent) =>
+	isSafari ||
+	(isIE && /edge/i.test(userAgent)) ||
+	(isChrome && getChromeVersion(userAgent) >= 142);
+
+export const SUPPORTS_NATIVE_HLS = supportsNativeHLS(IS_SAFARI, IS_CHROME, IS_IE, UA);
 
 // Detect native JavaScript fullscreen (Safari/Firefox only, Chrome still fails)
 

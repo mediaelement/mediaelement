@@ -3,6 +3,7 @@
 import * as general from '../../src/js/utils/general';
 import * as time from '../../src/js/utils/time';
 import * as media from '../../src/js/utils/media';
+import {getChromeVersion, supportsNativeHLS} from '../../src/js/utils/constants';
 import {expect} from 'chai';
 
 describe('Utilities', () => {
@@ -12,6 +13,27 @@ describe('Utilities', () => {
 			yield [key, obj[key]];
 		}
 	}
+
+	describe('#supportsNativeHLS', () => {
+		it('rejects Chrome versions before 142', () => {
+			const userAgent = 'Mozilla/5.0 Chrome/141.0.0.0';
+
+			expect(getChromeVersion(userAgent)).to.equal(141);
+			expect(supportsNativeHLS(false, true, false, userAgent)).to.equal(false);
+		});
+
+		it('accepts Chrome 142 and newer', () => {
+			const userAgent = 'Mozilla/5.0 Chrome/142.0.0.0';
+
+			expect(getChromeVersion(userAgent)).to.equal(142);
+			expect(supportsNativeHLS(false, true, false, userAgent)).to.equal(true);
+		});
+
+		it('preserves Safari and legacy Edge native HLS support', () => {
+			expect(supportsNativeHLS(true, false, false, 'Safari/17.0')).to.equal(true);
+			expect(supportsNativeHLS(false, false, true, 'Mozilla/5.0 Edge/12.0')).to.equal(true);
+		});
+	});
 
 	describe('#debounce', () => {
 
