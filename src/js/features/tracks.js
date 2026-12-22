@@ -264,7 +264,7 @@ Object.assign(MediaElementPlayer.prototype, {
       for (let i = 0; i < trackFiles.length; i++) {
         const
           track = trackFiles[i],
-          srclang = track.getAttribute('srclang').toLowerCase() || '',
+          srclang = (track.getAttribute('srclang') || '').toLowerCase(),
           trackId = track.getAttribute('id') || `${t.id}_track_${i}_${track.getAttribute('kind')}_${srclang}`
         ;
         track.setAttribute('id', trackId);
