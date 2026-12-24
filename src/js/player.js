@@ -14,7 +14,6 @@ import {
 	IS_ANDROID,
 	IS_IOS,
 	IS_STOCK_ANDROID,
-	HAS_TRUE_NATIVE_FULLSCREEN,
 	SUPPORT_PASSIVE_EVENT
 } from './utils/constants';
 import {splitEvents, isNodeAfter, createEvent, isString} from './utils/general';
@@ -925,7 +924,7 @@ class MediaElementPlayer {
 
 		t.globalResizeCallback = () => {
 			// resize for both normal and fullscreen modes
-			if (t.isFullScreen || (HAS_TRUE_NATIVE_FULLSCREEN && document.webkitIsFullScreen)) {
+			if (t.isFullScreen) {
 				// In fullscreen, recalculate dimensions based on screen size
 				t.setPlayerSize(screen.width, screen.height);
 			} else {
@@ -1035,8 +1034,8 @@ class MediaElementPlayer {
 		}
 
 		// In fullscreen mode, always use setDimensions to avoid responsive mode calculations
-		// Check both t.isFullScreen and native fullscreen API
-		if (t.isFullScreen || (HAS_TRUE_NATIVE_FULLSCREEN && document.webkitIsFullScreen)) {
+		// Only check this player, since another player on the page could be the one in fullscreen
+		if (t.isFullScreen) {
 			t.setDimensions(t.width, t.height);
 			return;
 		}
@@ -1334,7 +1333,7 @@ class MediaElementPlayer {
 		// Also update the video/audio node dimensions when in fullscreen
 		// SKIP this for native HTML5 videos to let CSS handle sizing
 		const isNative = t.media.rendererName !== null && /(html5|native)/i.test(t.media.rendererName);
-		if ((t.isFullScreen || (HAS_TRUE_NATIVE_FULLSCREEN && document.webkitIsFullScreen)) && !isNative) {
+		if (t.isFullScreen && !isNative) {
 			t.node.style.width = width;
 			t.node.style.height = height;
 		}

@@ -113,7 +113,7 @@ Object.assign(MediaElementPlayer.prototype, {
 
 		t.exitFullscreenCallback = (e) => {
 			const key = e.which || e.keyCode || 0;
-			if (t.options.enableKeyboard && key === 27 && ((Features.HAS_TRUE_NATIVE_FULLSCREEN && Features.isFullScreen()) || t.isFullScreen)) {
+			if (t.options.enableKeyboard && key === 27 && t.isFullScreen) {
 				player.exitFullScreen();
 			}
 		};
