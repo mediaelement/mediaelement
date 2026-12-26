@@ -629,6 +629,10 @@ class MediaElementPlayer {
 		t.media = media;
 		t.domNode = domNode;
 
+		// Enable default actions. Players without custom controls need them too, since other players
+		// read their state to pause them.
+		t._setDefaultPlayer();
+
 		if (!(IS_ANDROID && t.options.AndroidUseNativeControls) && !(IS_IPAD && t.options.iPadUseNativeControls) && !(IS_IPHONE && t.options.iPhoneUseNativeControls)) {
 
 			// In the event that no features are specified for audio,
@@ -654,9 +658,6 @@ class MediaElementPlayer {
 
 			// cache container to store control elements' original position
 			t.featurePosition = {};
-
-			// Enable default actions
-			t._setDefaultPlayer();
 
 			t.buildposter(t, t.getElement(t.controls), t.getElement(t.layers), t.media);
 			t.buildkeyboard(t, t.getElement(t.controls), t.getElement(t.layers), t.media);
@@ -783,7 +784,8 @@ class MediaElementPlayer {
 					if (Object.prototype.hasOwnProperty.call(mejs.players, playerIndex)) {
 						const p = mejs.players[playerIndex];
 
-						if (p.id !== t.id && t.options.pauseOtherPlayers && !p.paused && !p.ended && p.options.ignorePauseOtherPlayersOption !== true) {
+						// `proxy` is not set yet while a player waits for its renderer to load
+						if (p.id !== t.id && p.proxy && t.options.pauseOtherPlayers && !p.paused && !p.ended && p.options.ignorePauseOtherPlayersOption !== true) {
 							p.pause();
 							p.hasFocus = false;
 						}
