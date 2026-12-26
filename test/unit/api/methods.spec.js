@@ -7,7 +7,8 @@ import '../../../src/js/features/fullscreen';
 import '../../../src/js/features/tracks';
 import '../../../src/js/features/volume';
 import MediaElement from '../../../src/js/core/mediaelement';
-import {stubNativeMedia} from './helpers';
+import {createEvent} from '../../../src/js/utils/general';
+import {setupMockRenderer, stubNativeMedia} from './helpers';
 
 describe('Methods', () => {
 	beforeEach(() => {
@@ -120,6 +121,61 @@ describe('Methods', () => {
 		expect(proxy.setSrc).toHaveBeenCalledWith('http://localhost/b.mp4');
 		expect(player.getSrc()).toBe('http://localhost/a.mp4');
 		expect(player.canPlayType('video/mp4')).toBe('probably');
+	});
+
+	it('controls and pauses players that are built without custom controls', () => {
+		stubNativeMedia();
+		const createPlayer = (tagName, options) => {
+			const node = document.createElement(tagName);
+			node.src = 'http://localhost/media.mp4';
+			document.body.appendChild(node);
+			let paused = true;
+			Object.defineProperty(node, 'paused', {configurable: true, get: () => paused});
+			node.play = vi.fn(() => {
+				paused = false;
+				return Promise.resolve();
+			});
+			node.pause = vi.fn(() => {
+				paused = true;
+			});
+			return new MediaElementPlayer(node, Object.assign({renderers: ['html5'], enableKeyboard: false}, options));
+		};
+		const bareAudio = createPlayer('audio', {features: []});
+		const firstVideo = createPlayer('video', {features: []});
+		const secondVideo = createPlayer('video', {features: []});
+
+		bareAudio.play();
+		expect(bareAudio.paused).toBe(false);
+		firstVideo.play();
+		secondVideo.media.dispatchEvent(createEvent('play', secondVideo.media));
+
+		expect(bareAudio.paused).toBe(true);
+		expect(firstVideo.paused).toBe(true);
+	});
+
+	it('ignores players that wait for their renderer when it pauses other players', () => {
+		const mockRenderer = setupMockRenderer();
+		const createRenderer = mockRenderer.create;
+		mockRenderer.create = (mediaElement) => {
+			mediaElement.promises.push(new Promise(() => {}));
+			return createRenderer(mediaElement);
+		};
+		stubNativeMedia();
+		const createPlayer = (renderer) => {
+			const node = document.createElement('video');
+			node.src = 'http://localhost/media.mp4';
+			document.body.appendChild(node);
+			return new MediaElementPlayer(node, {features: [], renderers: [renderer], enableKeyboard: false});
+		};
+		const waiting = createPlayer(mockRenderer.name);
+		const other = createPlayer('html5');
+		const playing = createPlayer('html5');
+		other.proxy = {paused: false, ended: false, pause: vi.fn()};
+
+		expect(waiting.proxy).toBe(null);
+		playing.media.dispatchEvent(createEvent('play', playing.media));
+
+		expect(other.proxy.pause).toHaveBeenCalledOnce();
 	});
 
 	it('shows, hides, enables, disables, and changes player controls', () => {
