@@ -181,7 +181,7 @@ Object.assign(MediaElementPlayer.prototype, {
 			 * @private
 			 */
 			updateVolumeSlider = () => {
-				const volume = Math.floor(media.volume * 100);
+				const volume = media.muted ? 0 : Math.floor(media.volume * 100);
 				volumeSlider.setAttribute('aria-valuenow', volume);
 				volumeSlider.setAttribute('aria-valuetext', `${volume}%`);
 
