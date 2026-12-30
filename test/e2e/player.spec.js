@@ -313,7 +313,9 @@ test('loads captions and chapters', async ({ page }) => {
   await expect(page.locator('#player1-container .mejs__chapters-selector')).toBeVisible();
 });
 
-test('keeps the captions and chapters menus visible during keyboard navigation', async ({ page }) => {
+test('keeps the captions and chapters menus visible during keyboard navigation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.endsWith('-build'), 'The files in build/ are only updated for a release.');
+
   for (const name of ['captions', 'chapters']) {
     const button = page.locator(`#player1-container .mejs__${name}-button`);
     const menu = button.locator(`.mejs__${name}-selector`);
