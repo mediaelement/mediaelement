@@ -167,8 +167,12 @@ Object.assign(MediaElementPlayer.prototype, {
       }
 
       for (let i = 0; i < outEvents.length; i++) {
-        player.captionsButton.addEventListener(outEvents[i], function () {
-          // TODO: focusout does not work properly on mobile devices and the menu is not (visually) keyboard accessible
+        player.captionsButton.addEventListener(outEvents[i], function (e) {
+          // Keep the menu open while keyboard focus moves between the button and the menu options
+          if (e.type === 'focusout' && this.contains(e.relatedTarget)) {
+            return;
+          }
+          // TODO: focusout does not work properly on mobile devices
           setTimeout(() => {
             addClass(this.querySelector(`.${t.options.classPrefix}captions-selector`), `${t.options.classPrefix}offscreen`);
           }, 0);
@@ -212,8 +216,12 @@ Object.assign(MediaElementPlayer.prototype, {
     }
 
     for (let i = 0; i < outEvents.length; i++) {
-      player.chaptersButton.addEventListener(outEvents[i], function () {
-        // TODO: focusout does not work properly on mobile devices and the menu is not (visually) keyboard accessible
+      player.chaptersButton.addEventListener(outEvents[i], function (e) {
+        // Keep the menu open while keyboard focus moves between the button and the menu options
+        if (e.type === 'focusout' && this.contains(e.relatedTarget)) {
+          return;
+        }
+        // TODO: focusout does not work properly on mobile devices
         setTimeout(() => {
           addClass(this.querySelector(`.${t.options.classPrefix}chapters-selector`), `${t.options.classPrefix}offscreen`);
         }, 0);

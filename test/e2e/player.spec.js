@@ -313,6 +313,30 @@ test('loads captions and chapters', async ({ page }) => {
   await expect(page.locator('#player1-container .mejs__chapters-selector')).toBeVisible();
 });
 
+test('keeps the captions and chapters menus visible during keyboard navigation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.endsWith('-build'), 'The files in build/ are only updated for a release.');
+
+  for (const name of ['captions', 'chapters']) {
+    const button = page.locator(`#player1-container .mejs__${name}-button`);
+    const menu = button.locator(`.mejs__${name}-selector`);
+    const options = menu.locator('input[type="radio"]:enabled');
+    await expect(options).not.toHaveCount(0);
+
+    await button.locator('button').focus();
+    await expect(menu).not.toHaveClass(/mejs__offscreen/);
+
+    await page.keyboard.press('Tab');
+    await expect(menu.locator('input:focus')).toHaveCount(1);
+    // The menu is hidden in a timeout, so let that run before checking
+    await page.waitForTimeout(100);
+    await expect(menu).not.toHaveClass(/mejs__offscreen/);
+    await expect(menu.locator('input:focus + label')).toHaveCSS('text-decoration-line', 'underline');
+
+    await page.locator('#player1-container .mejs__container').focus();
+    await expect(menu).toHaveClass(/mejs__offscreen/);
+  }
+});
+
 test('enters and exits fullscreen or fake fullscreen', async ({ page }) => {
   const pageErrors = [];
   const trackErrors = [];

@@ -694,6 +694,7 @@ Reference: http://blog.rrwd.nl/2015/04/04/the-screen-reader-text-class-why-and-h
 }
 
 .mejs__captions-selector-list-item:hover .mejs__captions-selector-label,
+.mejs__captions-selector-input:focus + label,
 .mejs__chapters-selector-list-item:hover .mejs__chapters-selector-label {
     text-decoration: underline;
 }
