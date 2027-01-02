@@ -8,16 +8,20 @@ window.mejs = mejs;
 
 export const NAV = window.navigator;
 export const UA = NAV.userAgent.toLowerCase();
-export const IS_IPAD = /ipad/i.test(UA) && !window.MSStream;
-export const IS_IPHONE = /iphone/i.test(UA) && !window.MSStream;
-export const IS_IPOD = /ipod/i.test(UA) && !window.MSStream;
-export const IS_IOS = /ipad|iphone|ipod/i.test(UA) && !window.MSStream;
 export const IS_ANDROID = /android/i.test(UA);
 export const IS_IE = /(trident|microsoft)/i.test(NAV.appName);
 export const IS_EDGE = ('msLaunchUri' in NAV && !('documentMode' in document));
 export const IS_CHROME = /chrome/i.test(UA);
 export const IS_FIREFOX = /firefox/i.test(UA);
 export const IS_SAFARI = /safari/i.test(UA) && !IS_CHROME;
+// Safari on iPad can report the same user agent and platform as a Mac.
+export const IS_IPAD = !window.MSStream && (
+	/ipad/i.test(UA) ||
+	(IS_SAFARI && !IS_ANDROID && /macintosh/i.test(UA) && NAV.platform === 'MacIntel' && NAV.maxTouchPoints > 1)
+);
+export const IS_IPHONE = /iphone/i.test(UA) && !window.MSStream;
+export const IS_IPOD = /ipod/i.test(UA) && !window.MSStream;
+export const IS_IOS = IS_IPAD || IS_IPHONE || IS_IPOD;
 export const IS_STOCK_ANDROID = /^mozilla\/\d+\.\d+\s\(linux;\su;/i.test(UA);
 export const HAS_MSE = ('MediaSource' in window);
 export const SUPPORT_POINTER_EVENTS = true; // Now supported by all browsers even IE11 (>98% of all global users), so no need to test anymore: https://caniuse.com/pointer-events
